@@ -62,6 +62,25 @@ To have future-dated posts go live by themselves, make the site rebuild daily. I
      - `CONTACT_TO` (optional). Defaults to `hello@computerclinic.nz`. Change it here when the address changes.
    - Redeploy. Each enquiry sends two emails: one to `CONTACT_TO`, and a confirmation to the customer.
 
+## 🤖 AI terminal (Console design)
+
+The Console design's home page has a working terminal. Visitors can type commands (`help`, `services`, `cases`, `contact`, `book` and more) or ask questions in plain English. Questions are answered by **Google Gemini on its free tier**, through the Cloudflare function `functions/api/chat.ts`.
+
+**To switch on AI answers:**
+1. Sign in at https://aistudio.google.com/apikey with a Google account and click **Create API key**. The free tier needs no card.
+2. In Cloudflare go to **Pages → aiclinic-site → Settings → Variables and Secrets**. Add `GEMINI_API_KEY` as a **secret** and redeploy.
+3. Optional: set `GEMINI_MODEL` to use a different model. The default is `gemini-3.5-flash-lite`.
+
+Until the key is set, the terminal still works. Questions get the closest built-in answer instead.
+
+**Things to know:**
+- **Privacy:** on Gemini's free tier, Google may use what visitors type to improve its products. The terminal tells visitors this and asks them not to share personal information, and the AI is told never to ask for any. If that isn't acceptable, turn on billing for the key (paid tier). Google then doesn't use the data, and costs are very low for a site like this.
+- **Free-tier limits:** Google caps free requests per minute and per day. When the cap is hit, visitors get the built-in answers until it resets.
+- **Abuse protection:** the function only accepts requests from this site, limits question length and allows about 12 questions a minute per visitor. For stronger protection, add a Cloudflare **Rate limiting rule** for `/api/chat` (Security → WAF).
+- **What the AI knows:** services, case studies, contact details and booking link come from `src/site.config.ts` and `src/data/`. Update those files and the AI updates too. Its rules (no made-up prices or clients, plain-text answers, stay on topic) are in `functions/api/chat.ts`.
+
+**Testing locally:** put your key in `.dev.vars` (`GEMINI_API_KEY=...`), then run `npm run local` and open http://localhost:8788/?design=console. AI answers don't work with `npm run dev`; the terminal falls back to built-in answers there.
+
 ## 💻 Running it locally (with the contact form)
 
 ```powershell

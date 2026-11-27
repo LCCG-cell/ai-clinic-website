@@ -42,6 +42,21 @@ const steps = [
   { id: 'P4', name: 'Run & support', text: 'We host, monitor and update it, with local support from people in Christchurch.' },
 ];
 
+// Data for the interactive terminal (read by the script below; rendered as JSON, never as HTML).
+const termData = {
+  site: {
+    phone: SITE.phone, phoneHref: SITE.phoneHref, email: SITE.email, bookingUrl: SITE.bookingUrl,
+    address: SITE.address, parentName: SITE.parent.name, parentUrl: SITE.parent.url,
+  },
+  services: SERVICES.map((s, i) => ({ n: i + 1, slug: s.slug, title: s.title, summary: s.summary, points: s.points })),
+  cases: CASE_STUDIES.map((c, i) => ({
+    n: i + 1, slug: c.slug, title: c.title, client: c.client, industry: c.industry,
+    summary: c.summary, results: c.results, example: c.example,
+  })),
+  posts: posts.map((p: any) => ({ id: p.id, title: p.data.title, date: p.data.date.toISOString().slice(0, 10) })),
+  industries: INDUSTRIES,
+};
+
 const reports = CASE_STUDIES.slice(0, 3);
 const anyExamples = reports.some((c) => c.example);
 const isoDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -67,23 +82,37 @@ const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
     <div class="term" id="console-term">
       <div class="strip">
-        <span>run.log · invoice-intake</span>
-        <span class="strip-r"><span class="tag-ex">example</span><button type="button" class="console-replay" hidden>↻ replay</button></span>
+        <span>ai-clinic shell · interactive</span>
+        <span class="strip-r"><span class="tag-ex">live</span></span>
       </div>
-      <p class="sr">Illustrative automation run: reads 31 invoices from an inbox, matches suppliers in Xero, drafts bills and replies for approval, and saves about 2.5 hours.</p>
-      <div class="console-term-body body" aria-hidden="true">
-        {run.map((l) => (
-          <div class={`ln ln-${l.k}`} data-text={l.text}>
-            {l.k === 'cmd' && <span class="ps">$</span>}
-            {l.ts && <span class="ts">[{l.ts}]</span>}
-            {l.k === 'warn' && <span class="flag">!</span>}
-            {l.k === 'ok' && <span class="flag">✓</span>}
-            <span class="tx">{l.text}</span>
-          </div>
+      <div class="console-term-body body">
+        <div class="console-demo" aria-hidden="true">
+          <div class="ln ln-note"><span class="tx"># example run (illustrative)</span></div>
+          {run.map((l) => (
+            <div class={`ln ln-${l.k}`} data-text={l.text}>
+              {l.k === 'cmd' && <span class="ps">$</span>}
+              {l.ts && <span class="ts">[{l.ts}]</span>}
+              {l.k === 'warn' && <span class="flag">!</span>}
+              {l.k === 'ok' && <span class="flag">✓</span>}
+              <span class="tx">{l.text}</span>
+            </div>
+          ))}
+        </div>
+        <p class="sr">Example automation run: reads 31 invoices from an inbox, matches suppliers in Xero, drafts bills and replies for approval, and saves about 2.5 hours. Below is an interactive terminal: type help to see commands.</p>
+        <div class="console-out" role="log" aria-live="polite" aria-label="Terminal output"></div>
+        <form class="console-form" autocomplete="off">
+          <label for="console-input" class="sr">Type a command, for example help</label>
+          <span class="ps" aria-hidden="true">$</span>
+          <input id="console-input" class="console-input" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="send" placeholder="ask a question, or type help" maxlength="600" />
+        </form>
+      </div>
+      <div class="console-quick" aria-label="Quick commands">
+        <button type="button" class="console-chip console-chip-ask" data-cmd="What could AI do for my business?">ask: What could AI do for my business?</button>
+        {['help', 'services', 'cases', 'contact', 'book'].map((c) => (
+          <button type="button" class="console-chip" data-cmd={c}>{c}</button>
         ))}
-        <div class="ln ln-idle"><span class="ps">$</span><span class="caret"></span></div>
       </div>
-      <div class="strip strip-foot"><span>Illustrative run. Nothing is sent without your approval.</span></div>
+      <script type="application/json" id="console-term-data" set:html={JSON.stringify(termData).replace(/</g, '\\u003c')} />
     </div>
   </section>
 
@@ -227,41 +256,473 @@ const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 </div>
 
 <script>
-  const term = document.getElementById('console-term');
-  const body = term?.querySelector<HTMLElement>('.console-term-body');
-  const replay = term?.querySelector<HTMLButtonElement>('.console-replay');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // ── Interactive AI Clinic terminal ──────────────────────────
+  // All output is built with textContent / createElement (never innerHTML),
+  // so nothing a visitor types can inject markup.
+  type Svc = { n: number; slug: string; title: string; summary: string; points: string[] };
+  type Case = { n: number; slug: string; title: string; client: string; industry: string; summary: string; results: { value: string; label: string }[]; example: boolean };
+  type Data = {
+    site: { phone: string; phoneHref: string; email: string; bookingUrl: string; address: string; parentName: string; parentUrl: string };
+    services: Svc[]; cases: Case[]; posts: { id: string; title: string; date: string }[]; industries: string[];
+  };
 
-  if (term && body && replay && !reduce.matches) {
-    const lines = Array.from(body.querySelectorAll<HTMLElement>('.ln'));
+  const term = document.getElementById('console-term');
+  const dataEl = document.getElementById('console-term-data');
+  const body = term?.querySelector<HTMLElement>('.console-term-body');
+  const demo = term?.querySelector<HTMLElement>('.console-demo');
+  const out = term?.querySelector<HTMLElement>('.console-out');
+  const form = term?.querySelector<HTMLFormElement>('.console-form');
+  const input = term?.querySelector<HTMLInputElement>('.console-input');
+
+  if (term && dataEl && body && demo && out && form && input) {
+    const D: Data = JSON.parse(dataEl.textContent || '{}');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PAGES: Record<string, string> = {
+      home: '/', services: '/services/', 'case-studies': '/case-studies/', cases: '/case-studies/',
+      about: '/about/', blog: '/blog/', contact: '/contact/',
+    };
+
+    // ── output helpers ──
+    type Part = string | { text: string; href: string; ext?: boolean } | { text: string; cls: string };
+    const print = (parts: Part | Part[], cls = '') => {
+      const row = document.createElement('div');
+      row.className = `ln ${cls}`.trim();
+      const tx = document.createElement('span');
+      tx.className = 'tx';
+      for (const p of Array.isArray(parts) ? parts : [parts]) {
+        if (typeof p === 'string') tx.append(p);
+        else if ('href' in p) {
+          const a = document.createElement('a');
+          a.textContent = p.text;
+          a.href = p.href;
+          if (p.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+          tx.append(a);
+        } else {
+          const s = document.createElement('span');
+          s.className = p.cls;
+          s.textContent = p.text;
+          tx.append(s);
+        }
+      }
+      row.append(tx);
+      out.append(row);
+      return row;
+    };
+    const blank = () => print(' ');
+    const echo = (cmd: string) => {
+      const row = print([{ text: '$ ', cls: 'ps' }, cmd], 'ln-cmd');
+      row.classList.add('ln-echo');
+    };
+    const scrollEnd = () => { body.scrollTop = body.scrollHeight; };
+    const pad = (s: string, n: number) => (s.length >= n ? s + ' ' : s + ' '.repeat(n - s.length));
+
+    // ── lookups ──
+    const findSvc = (arg: string) => {
+      const a = arg.toLowerCase().trim();
+      if (!a) return undefined;
+      const n = Number(a);
+      return D.services.find((s) => s.n === n) || D.services.find((s) => s.slug === a) ||
+        D.services.find((s) => s.title.toLowerCase().includes(a));
+    };
+    const findCase = (arg: string) => {
+      const a = arg.toLowerCase().trim();
+      if (!a) return undefined;
+      const n = Number(a);
+      return D.cases.find((c) => c.n === n) || D.cases.find((c) => c.slug === a) ||
+        D.cases.find((c) => (c.title + ' ' + c.industry + ' ' + c.client).toLowerCase().includes(a));
+    };
+
+    // ── commands ──
+    type Cmd = { help: string; usage?: string; run: (arg: string) => void | Promise<void> };
+    const C: Record<string, Cmd> = {
+      help: {
+        help: 'list commands',
+        run: () => {
+          print('Commands:', 'ln-head');
+          for (const [name, c] of Object.entries(C)) print([{ text: pad(c.usage || name, 18), cls: 'k' }, c.help]);
+          blank();
+          print('Tips: Tab completes · ↑ ↓ for history · or just type a question.', 'ln-dim');
+        },
+      },
+      services: {
+        help: 'what we build',
+        run: () => {
+          for (const s of D.services) print([{ text: pad(`[${s.n}]`, 5), cls: 'k' }, { text: s.title, href: `/services/#${s.slug}` }, { text: `  ${s.summary}`, cls: 'dim' }]);
+          blank();
+          print('Type service <number> for details, e.g. service 1', 'ln-dim');
+        },
+      },
+      service: {
+        help: 'details on one service',
+        usage: 'service <n>',
+        run: (arg) => {
+          const s = findSvc(arg);
+          if (!s) { print(arg ? `No service matches "${arg}". Try services.` : 'Usage: service <number>, e.g. service 2', 'ln-warn'); return; }
+          print(s.title, 'ln-head');
+          print(s.summary);
+          for (const p of s.points) print([{ text: '  - ', cls: 'k' }, p]);
+          print([{ text: '→ ', cls: 'k' }, { text: `More on ${s.title}`, href: `/services/#${s.slug}` }, '  ·  ', { text: 'Book a consultation', href: '/contact/' }]);
+        },
+      },
+      cases: {
+        help: 'example projects',
+        run: () => {
+          for (const c of D.cases) print([{ text: pad(`[${c.n}]`, 5), cls: 'k' }, { text: c.title, href: `/case-studies/#${c.slug}` }, { text: `  ${c.industry}`, cls: 'dim' }]);
+          blank();
+          if (D.cases.some((c) => c.example)) print('These are illustrative examples, not named clients.', 'ln-dim');
+          print('Type case <number> for the results, e.g. case 1', 'ln-dim');
+        },
+      },
+      case: {
+        help: 'results of one project',
+        usage: 'case <n>',
+        run: (arg) => {
+          const c = findCase(arg);
+          if (!c) { print(arg ? `No case study matches "${arg}". Try cases.` : 'Usage: case <number>, e.g. case 3', 'ln-warn'); return; }
+          print(c.title, 'ln-head');
+          print(`${c.client} · ${c.industry}${c.example ? ' · illustrative example' : ''}`, 'ln-dim');
+          print(c.summary);
+          for (const r of c.results) print([{ text: pad(r.value, 11), cls: 'num' }, r.label]);
+          print([{ text: '→ ', cls: 'k' }, { text: 'Read the full case study', href: `/case-studies/#${c.slug}` }]);
+        },
+      },
+      blog: {
+        help: 'latest articles',
+        run: () => {
+          if (!D.posts.length) print('No posts yet.', 'ln-dim');
+          for (const p of D.posts) print([{ text: `${p.date}  `, cls: 'dim' }, { text: p.title, href: `/blog/${p.id}/` }]);
+          print([{ text: '→ ', cls: 'k' }, { text: 'All articles', href: '/blog/' }]);
+        },
+      },
+      about: {
+        help: 'who we are',
+        run: () => {
+          print('AI Clinic', 'ln-head');
+          print([`The AI development division of `, { text: D.site.parentName, href: D.site.parentUrl, ext: true }, `, Christchurch.`]);
+          print('Decades of IT experience. Bespoke builds. Fixed, clear quotes. Local support.');
+          print(['Industries: ', { text: D.industries.join(', '), cls: 'dim' }]);
+          print([{ text: '→ ', cls: 'k' }, { text: 'About us', href: '/about/' }]);
+        },
+      },
+      contact: {
+        help: 'phone, email, address',
+        run: () => {
+          print([{ text: pad('phone', 9), cls: 'k' }, { text: D.site.phone, href: `tel:${D.site.phoneHref}` }]);
+          print([{ text: pad('email', 9), cls: 'k' }, { text: D.site.email, href: `mailto:${D.site.email}` }]);
+          print([{ text: pad('visit', 9), cls: 'k' }, D.site.address]);
+          print([{ text: pad('book', 9), cls: 'k' }, { text: 'Book an appointment', href: D.site.bookingUrl, ext: true }, '  ·  ', { text: 'Send us a message', href: '/contact/' }]);
+        },
+      },
+      book: {
+        help: 'book an appointment',
+        run: () => {
+          print('Opening the booking page in a new tab…', 'ln-ok');
+          const w = window.open(D.site.bookingUrl, '_blank', 'noopener');
+          if (!w) print(['Pop-up blocked. ', { text: 'Open the booking page', href: D.site.bookingUrl, ext: true }]);
+        },
+      },
+      call: {
+        help: 'call us',
+        run: () => {
+          print([{ text: 'Call ', cls: '' }, { text: D.site.phone, href: `tel:${D.site.phoneHref}` }, { text: '  (weekdays, Christchurch)', cls: 'dim' }]);
+        },
+      },
+      open: {
+        help: 'go to a page',
+        usage: 'open <page>',
+        run: (arg) => {
+          const key = arg.toLowerCase().trim().replace(/^\/|\/$/g, '');
+          const href = PAGES[key];
+          if (!href) { print(`Pages: ${Object.keys(PAGES).filter((k) => k !== 'cases').join(', ')}`, arg ? 'ln-warn' : ''); return; }
+          print(`Opening ${href} …`, 'ln-ok');
+          const url = new URL(href, location.origin);
+          const design = new URLSearchParams(location.search).get('design');
+          if (design) url.searchParams.set('design', design);
+          setTimeout(() => { location.href = url.pathname + url.search; }, 350);
+        },
+      },
+      demo: {
+        help: 'replay the example automation',
+        run: () => playDemo(),
+      },
+      ask: {
+        help: 'ask the AI anything',
+        usage: 'ask <question>',
+        run: (arg) => (arg ? askAI(arg) : print('Usage: ask <question>, or just type your question.', 'ln-dim')),
+      },
+      whoami: {
+        help: 'about this terminal',
+        run: () => print('You: a curious visitor. Us: AI Clinic. We build custom AI that takes on the busywork.'),
+      },
+      clear: {
+        help: 'clear the screen',
+        run: () => { out.replaceChildren(); demo.hidden = true; },
+      },
+    };
+    const ALIASES: Record<string, string> = {
+      ls: 'services', '?': 'help', man: 'help', cd: 'open', go: 'open', cls: 'clear',
+      projects: 'cases', work: 'cases', 'case-studies': 'cases', posts: 'blog', articles: 'blog',
+      phone: 'call', email: 'contact', quote: 'contact', hello: 'whoami', hi: 'whoami', run: 'demo',
+    };
+
+    // Plain-English questions → the most relevant command (no AI, just keywords).
+    const STOP = new Set(['about', 'could', 'would', 'should', 'there', 'their', 'which', 'build', 'make', 'something', 'business']);
+    const guess = (q: string): { cmd: string; arg?: string } | null => {
+      const t = q.toLowerCase();
+      if (/(price|pricing|cost|how much|quote|budget)/.test(t)) return { cmd: 'pricing' };
+      if (/(book|appointment|meet|consult)/.test(t)) return { cmd: 'book' };
+      if (/(call|phone|ring|email|contact|where are|address|location)/.test(t)) return { cmd: 'contact' };
+      if (/(example|case|client|result|project)/.test(t)) return { cmd: 'cases' };
+      if (/(blog|article|news|read)/.test(t)) return { cmd: 'blog' };
+      const words = t.split(/[^a-z]+/).filter((w) => w.length > 3 && !STOP.has(w)).map((w) => w.replace(/(ions|ion|ing|es|s)$/, ''));
+      const svc = D.services.find((s) => words.some((w) => w.length > 3 && s.title.toLowerCase().includes(w)));
+      if (svc) return { cmd: 'service', arg: String(svc.n) };
+      if (/(who|about|company|team)/.test(t)) return { cmd: 'about' };
+      if (/(what|do you|service|build|ai\b)/.test(t)) return { cmd: 'services' };
+      return null;
+    };
+
+    const history: string[] = [];
+    let hIdx = 0;
+
+    const exec = async (raw: string) => {
+      const line = raw.trim();
+      stopDemo();
+      echo(line || ' ');
+      if (!line) { scrollEnd(); return; }
+      history.push(line);
+      hIdx = history.length;
+      const [first, ...rest] = line.split(/\s+/);
+      let name = first.toLowerCase();
+      let arg = rest.join(' ');
+      name = ALIASES[name] || name;
+      // "service 3" style numbers typed alone, e.g. "3" after listing services
+      if (/^\d+$/.test(name)) { arg = name; name = 'service'; }
+      if (C[name]) {
+        await C[name].run(arg);
+      } else if (rest.length === 0 && !/\?$/.test(line)) {
+        // A single unknown word is probably a mistyped command.
+        print(`command not found: ${first}`, 'ln-warn');
+        print('Type help for commands, or ask a question in plain English.', 'ln-dim');
+      } else {
+        await askAI(line);
+      }
+      blank();
+      scrollEnd();
+    };
+
+    // ── AI answers (Google Gemini via /api/chat) ──
+    const chat: { role: 'user' | 'assistant'; content: string }[] = [];
+    let aiOffline = false;   // set when the AI isn't configured, so we stop trying
+    let busy = false;
+
+    const keywordAnswer = async (line: string) => {
+      const g = guess(line);
+      if (g?.cmd === 'pricing') {
+        print('Every project gets a fixed, clear quote after a consultation, so you know the cost before we start.');
+        print([{ text: '→ ', cls: 'k' }, { text: 'Book a consultation', href: '/contact/' }, '  ·  or type book']);
+      } else if (g) {
+        print(`Here's what matches "${line}":`, 'ln-dim');
+        await C[g.cmd].run(g.arg || '');
+      } else {
+        print("I couldn't match that. Type help for commands, or contact to talk to a person.", 'ln-dim');
+      }
+    };
+
+    // Plain text in, safe nodes out. Only our own pages and the booking page become links.
+    const SAFE_HOSTS = new Set([location.host, 'aiclinic.nz', 'www.aiclinic.nz', new URL(D.site.bookingUrl).host, new URL(D.site.parentUrl).host]);
+    const LINK_RE = /(https?:\/\/[^\s)]+|\/(?:services|case-studies|about|blog|contact)\/(?:#[\w-]+)?)/g;
+    const tidy = (s: string) =>
+      s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/^#{1,6}\s*/gm, '').replace(/^\s*[*•]\s+/gm, '- ').replace(/`([^`]+)`/g, '$1');
+    const toParts = (line: string): Part[] => {
+      const parts: Part[] = [];
+      let last = 0;
+      for (const m of line.matchAll(LINK_RE)) {
+        const raw = m[0].replace(/[.,;:!?]+$/, '');
+        const at = m.index ?? 0;
+        if (at > last) parts.push(line.slice(last, at));
+        let ok = raw.startsWith('/');
+        let ext = false;
+        if (!ok) { try { const u = new URL(raw); ok = u.protocol === 'https:' && SAFE_HOSTS.has(u.host); ext = u.host !== location.host; } catch { ok = false; } }
+        parts.push(ok ? { text: raw, href: raw, ext } : raw);
+        last = at + raw.length;
+      }
+      if (last < line.length) parts.push(line.slice(last));
+      return parts;
+    };
+
+    const typeOut = async (text: string) => {
+      const lines = tidy(text).split('\n');
+      for (const l of lines) {
+        const row = print('', 'ln-ai');
+        const tx = row.querySelector('.tx') as HTMLElement;
+        if (!reduce && l.length) {
+          // Type the plain text quickly, then swap in the version with links.
+          for (let i = 0; i < l.length; i += 3) {
+            tx.textContent = l.slice(0, i + 3);
+            scrollEnd();
+            await new Promise((r) => setTimeout(r, 8));
+          }
+        }
+        tx.replaceChildren();
+        for (const p of toParts(l)) {
+          if (typeof p === 'string') tx.append(p);
+          else if ('href' in p) {
+            const a = document.createElement('a');
+            a.textContent = p.text;
+            a.href = p.href;
+            if (p.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+            tx.append(a);
+          }
+        }
+        if (!l.length) tx.textContent = ' ';
+      }
+    };
+
+    async function askAI(question: string) {
+      if (aiOffline) { await keywordAnswer(question); return; }
+      chat.push({ role: 'user', content: question.slice(0, 600) });
+      const thinking = print([{ text: 'ai ', cls: 'k' }, { text: 'thinking', cls: 'dim' }, { text: '', cls: 'console-dots' }], 'ln-dim');
+      busy = true;
+      input.disabled = true;
+      scrollEnd();
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ messages: chat.slice(-12) }),
+        });
+        const data = await res.json().catch(() => ({}));
+        thinking.remove();
+        if (res.ok && typeof data.reply === 'string') {
+          chat.push({ role: 'assistant', content: data.reply });
+          await typeOut(data.reply);
+          return;
+        }
+        chat.pop();
+        if (res.status === 404 || data.error === 'not_configured') {
+          aiOffline = true;
+          print('(AI answers are not switched on yet, so here is the closest match.)', 'ln-dim');
+        } else if (res.status === 429) {
+          print("You're asking quickly. Give it a minute, or type contact to talk to a person.", 'ln-warn');
+          return;
+        } else {
+          print('(The AI is busy right now, so here is the closest match.)', 'ln-dim');
+        }
+        await keywordAnswer(question);
+      } catch {
+        thinking.remove();
+        chat.pop();
+        print('(Could not reach the AI, so here is the closest match.)', 'ln-dim');
+        await keywordAnswer(question);
+      } finally {
+        busy = false;
+        input.disabled = false;
+        input.focus({ preventScroll: true });
+        scrollEnd();
+      }
+    }
+
+    // ── example run animation ──
+    const demoLines = Array.from(demo.querySelectorAll<HTMLElement>('.ln'));
     let timers: number[] = [];
     const wait = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
-
-    const play = () => {
+    let greeted = false;
+    const greet = () => {
+      if (greeted) return;
+      greeted = true;
+      print([`Welcome to the AI Clinic shell. Ask a question in plain English, type `, { text: 'help', cls: 'k' }, `, or tap a command below.`], 'ln-ok');
+      print('AI answers come from Google Gemini and may be used by Google to improve its services. Please don’t share personal or sensitive information.', 'ln-dim');
+      blank();
+      scrollEnd();
+    };
+    const showAll = () => {
+      demo.classList.remove('console-playing');
+      demoLines.forEach((l) => {
+        l.classList.add('console-shown');
+        const tx = l.querySelector<HTMLElement>('.tx');
+        if (tx && l.dataset.text) tx.textContent = l.dataset.text;
+      });
+    };
+    function stopDemo() {
+      if (timers.length) { timers.forEach(clearTimeout); timers = []; showAll(); }
+      greet();
+    }
+    function playDemo() {
       timers.forEach(clearTimeout);
       timers = [];
-      replay.hidden = true;
-      body.classList.add('console-playing');
-      lines.forEach((l) => l.classList.remove('console-shown'));
-      let t = 300;
-      lines.forEach((l) => {
+      demo.hidden = false;
+      if (reduce) { showAll(); greet(); return; }
+      demo.classList.add('console-playing');
+      demoLines.forEach((l) => l.classList.remove('console-shown'));
+      body.scrollTop = 0;
+      let t = 200;
+      demoLines.forEach((l) => {
         const tx = l.querySelector<HTMLElement>('.tx');
         if (l.classList.contains('ln-cmd') && tx) {
           const full = l.dataset.text || '';
           wait(() => { tx.textContent = ''; l.classList.add('console-shown'); }, t);
-          for (let i = 1; i <= full.length; i++) wait(() => { tx.textContent = full.slice(0, i); }, t + 40 + i * 28);
-          t += 40 + full.length * 28 + 450;
+          for (let i = 1; i <= full.length; i++) wait(() => { tx.textContent = full.slice(0, i); }, t + 40 + i * 24);
+          t += 40 + full.length * 24 + 400;
         } else {
           wait(() => l.classList.add('console-shown'), t);
-          t += l.classList.contains('ln-ok') ? 500 : 380 + Math.random() * 260;
+          t += l.classList.contains('ln-ok') ? 450 : 300 + Math.random() * 220;
         }
       });
-      wait(() => { replay.hidden = false; }, t);
-    };
+      wait(() => { timers = []; demo.classList.remove('console-playing'); greet(); }, t + 200);
+    }
 
-    replay.addEventListener('click', play);
+    // ── input handling ──
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const v = input.value;
+      input.value = '';
+      exec(v);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') {
+        if (!history.length) return;
+        e.preventDefault();
+        hIdx = Math.max(0, hIdx - 1);
+        input.value = history[hIdx] ?? '';
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        hIdx = Math.min(history.length, hIdx + 1);
+        input.value = history[hIdx] ?? '';
+      } else if (e.key === 'Tab') {
+        const v = input.value.toLowerCase();
+        if (!v) return;
+        const [cmd, ...rest] = v.split(/\s+/);
+        let options: string[];
+        let prefix = '';
+        if (rest.length && (ALIASES[cmd] || cmd) === 'open') { options = Object.keys(PAGES); prefix = cmd + ' '; }
+        else if (!rest.length) options = Object.keys(C);
+        else return;
+        const part = rest.length ? rest.join(' ') : cmd;
+        const hits = options.filter((o) => o.startsWith(part));
+        if (!hits.length) return;
+        e.preventDefault();
+        if (hits.length === 1) input.value = prefix + hits[0] + ' ';
+        else { echo(input.value); print(hits.join('   '), 'ln-dim'); scrollEnd(); }
+      } else if (e.key === 'l' && e.ctrlKey) {
+        e.preventDefault();
+        C.clear.run('');
+      }
+    });
+    // Clicking the terminal (not a link or selected text) focuses the prompt.
+    body.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return;
+      if (window.getSelection()?.toString()) return;
+      input.focus({ preventScroll: true });
+    });
+    term.querySelectorAll<HTMLButtonElement>('.console-chip').forEach((b) =>
+      b.addEventListener('click', () => { if (!busy) exec(b.dataset.cmd || 'help'); }),
+    );
+
+    // Play the example once when the terminal scrolls into view.
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); play(); }
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); playDemo(); }
     }, { threshold: 0.3 });
     io.observe(term);
   }
@@ -311,31 +772,69 @@ const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
   .term { border-left: 1px solid var(--line); background: #0a0b0d; display: flex; flex-direction: column; min-width: 0; }
   .strip-r { display: inline-flex; gap: 10px; align-items: center; }
-  .console-replay {
-    font: 0.68rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
-    background: transparent; color: var(--ink-2); border: 1px solid var(--line); padding: 1px 7px;
+  .tag-ex { color: #3ddc84; border-color: #2a4d38; }
+
+  /* Terminal body: scrolls internally, prompt at the bottom. Output rows are created
+     by JS, so their rules use :global() (scoped styles don't reach them). */
+  .body {
+    /* Side-by-side hero: fill the column and scroll inside it. */
+    flex: 1 1 0; min-height: 0; padding: 20px 24px 16px; font: 0.84rem/1.7 var(--mono); color: var(--ink-2);
+    overflow-y: auto; overflow-x: hidden; cursor: text;
+    scrollbar-width: thin; scrollbar-color: #2a2d33 transparent;
   }
-  .console-replay:hover { color: var(--brand); border-color: var(--brand); }
-  .console-replay[hidden] { display: none; }
-  .body { flex: 1; padding: 24px; font: 0.84rem/1.75 var(--mono); color: var(--ink-2); overflow-x: auto; display: flex; flex-direction: column; justify-content: center; }
-  .ln { display: flex; gap: 10px; white-space: pre-wrap; min-height: 1.75em; }
-  .body.console-playing .ln { visibility: hidden; }
-  .body.console-playing .ln.console-shown { visibility: visible; }
-  .body.console-playing .ln-idle { visibility: visible; }
-  .ps { color: var(--brand); }
+  .term :global(.ln) { display: flex; gap: 10px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.7em; }
+  .term :global(.tx) { min-width: 0; }
+  .console-demo.console-playing .ln { visibility: hidden; }
+  .console-demo.console-playing .ln.console-shown { visibility: visible; }
+  .console-demo { margin-bottom: 14px; }
+  .term :global(.ps) { color: var(--brand); }
   .ts { color: #6f747c; flex-shrink: 0; }
-  .ln-cmd { color: var(--ink); margin-bottom: 8px; }
-  .ln-warn .flag, .ln-warn .tx { color: #f0b429; }
-  .ln-ok { margin-top: 10px; color: var(--ink); font-weight: 600; }
-  .ln-ok .flag { color: var(--ok, #3ddc84); }
-  .ln-idle { margin-top: 8px; }
-  .caret { display: inline-block; width: 0.6em; height: 1.1em; background: var(--ink-2); vertical-align: -0.2em; animation: console-blink 1.06s steps(1) infinite; }
-  .strip-foot { border-bottom: 0; border-top: 1px solid var(--line); text-transform: none; letter-spacing: 0.02em; }
+  .term :global(.ln-cmd) { color: var(--ink); margin-bottom: 6px; }
+  .term :global(.ln-echo) { margin: 4px 0 2px; }
+  .term :global(.ln-warn), .ln-warn .flag { color: #f0b429; }
+  .term :global(.ln-ok) { color: var(--ink); font-weight: 600; }
+  .ln-ok { margin-top: 8px; }
+  .ln-ok .flag { color: #3ddc84; }
+  .ln-note { color: #6f747c; }
+  .term :global(.ln-head) { color: var(--ink); font-weight: 600; }
+  .term :global(.ln-dim), .term :global(.dim) { color: #8b8f97; }
+  .term :global(.k) { color: var(--brand); }
+  .term :global(.num) { color: var(--brand); font-weight: 600; }
+  .term :global(.console-out a) { color: var(--ink); text-decoration: underline; text-decoration-color: #4a4e56; text-underline-offset: 3px; }
+  .term :global(.console-out a:hover) { color: var(--brand); text-decoration-color: var(--brand); }
+
+  .console-form { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+  .console-input {
+    flex: 1; min-width: 0; background: transparent; border: 0; outline: none; padding: 2px 0;
+    font: inherit; color: var(--ink); caret-color: var(--brand);
+  }
+  .console-input::placeholder { color: #5d6169; }
+  .console-form:focus-within .ps { text-shadow: 0 0 8px rgba(255, 59, 69, 0.6); }
+
+  .console-quick {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 24px 12px; border-top: 1px solid var(--line); background: var(--surface);
+  }
+  .console-chip {
+    font: 0.74rem/1.3 var(--mono); padding: 5px 10px; cursor: pointer; background: transparent;
+    color: var(--ink-2); border: 1px solid var(--line);
+  }
+  .console-chip:hover, .console-chip:focus-visible { color: var(--ink); border-color: var(--brand); }
+  .console-chip-ask { color: var(--ink); border-color: #5a2a2e; }
+  .term :global(.ln-ai) { color: var(--ink); }
+  .term :global(.console-out .ln-ai a) { color: var(--brand); }
+  .term :global(.console-dots)::after { content: '…'; animation: console-blink 1.06s steps(1) infinite; }
+  .console-input:disabled { opacity: 0.5; }
 
   @media (max-width: 1180px) {
     .hero { grid-template-columns: 1fr; min-height: 0; }
     .term { border-left: 0; border-top: 1px solid var(--line); }
-    .body { min-height: 380px; justify-content: flex-start; }
+    /* Stacked hero: a fixed-height terminal window that scrolls. */
+    .body { flex: none; height: clamp(380px, 60vh, 560px); }
+  }
+  @media (max-width: 520px) {
+    .body { padding: 16px; font-size: 0.78rem; height: 440px; }
+    .console-quick { padding: 10px 16px 12px; }
+    .console-input { font-size: 16px; } /* stops iOS zooming into the field */
   }
 
   /* ── Services table ─────────────── */

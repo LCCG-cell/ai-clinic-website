@@ -53,6 +53,7 @@ These are excluded by `.gitignore`, so a rollback won't restore them:
 - [ ] Set up Resend and add `RESEND_API_KEY`, `CONTACT_FROM` (and optionally `CONTACT_TO`) in Cloudflare.
 - [ ] Replace the example case studies with real ones (client permission), then set `example: false`.
 - [ ] Review the three starter blog posts.
+- [ ] (v2.1) If using the Console design: create a free Gemini API key and add `GEMINI_API_KEY` in Cloudflare (see README, "AI terminal"). Decide whether free-tier data use by Google is acceptable.
 - [ ] (v2.0) Pick the launch design, then set `DESIGN.default` and `showPicker: false` in `src/site.config.ts`.
 - [ ] Swap `public/og-default.svg` for a 1200×630 PNG share image.
 
@@ -138,3 +139,4 @@ Add a short entry to the log below for each tagged revision.
 | `v1.0` | 2026-11-27 | First complete site: all pages, blog and editor, contact form and booking link, example case studies, RSS removed. |
 | `v1.1` | 2026-11-27 | Five switchable styles (Clinic, Editorial, Midnight, Aurora, Mono) with a floating Style picker. Default stays Clinic. Choose the live style in `src/site.config.ts` → `STYLE`. Roll back to `v1.0` to remove the style system entirely. |
 | `v2.0` | 2026-11-27 | Complete redesign: three designs with their own layouts (Ledger, Signal, Console) in `src/designs/`, square edges site-wide, Computer Clinic red kept. Red "Design" picker for previewing. Replaces the v1.1 styles. Roll back to `v1.1` for the previous look. |
+| `v2.1` | 2026-11-27 | Console design's terminal is now usable: typed commands, plus free-text questions answered by Google Gemini (free tier) via `functions/api/chat.ts`. Needs `GEMINI_API_KEY` set in Cloudflare; falls back to built-in answers without it. |
