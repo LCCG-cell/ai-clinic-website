@@ -2,7 +2,7 @@
 //   Header.astro, Footer.astro, Home.astro  — design-specific markup
 //   design.css                              — everything scoped under :root[data-design="<id>"]
 // Choose the live design in src/site.config.ts → DESIGN.
-export type DesignId = 'ledger' | 'signal' | 'console';
+export type DesignId = 'classic' | 'ledger' | 'signal' | 'console';
 
 export interface DesignDef {
   id: DesignId;
@@ -13,6 +13,13 @@ export interface DesignDef {
 }
 
 export const DESIGNS: DesignDef[] = [
+  {
+    id: 'classic',
+    name: 'Classic',
+    description: 'The original v1 look: friendly, rounded, red',
+    swatch: ['#f7f7f5', '#17191e', '#c8202b'],
+    fonts: 'family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800',
+  },
   {
     id: 'ledger',
     name: 'Ledger',

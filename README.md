@@ -96,13 +96,14 @@ Open http://localhost:8788. This builds the site and runs it with the Cloudflare
 
 ## 🎨 Website designs
 
-The site has three complete designs. Each has its own layout, header, footer and home page, and all use square edges and Computer Clinic red. They share the same content (services, case studies, blog, contact details).
+The site has four complete designs. Each has its own layout, header, footer and home page, and all use Computer Clinic red. They share the same content (services, case studies, blog, contact details).
 
 | Design | Look |
 |---|---|
-| `ledger` | Editorial grid, huge serif headlines, hairline rules, white space (default) |
-| `signal` | Bold full-width red and black blocks, giant uppercase headlines, thick borders |
-| `console` | Dark technical look with a side menu, data panels and a live "terminal" |
+| `classic` | **Default.** The original v1 look: friendly, rounded cards, red buttons, dashboard hero |
+| `ledger` | Editorial grid, huge serif headlines, hairline rules, white space (square edges) |
+| `signal` | Bold full-width red and black blocks, giant uppercase headlines, thick borders (square edges) |
+| `console` | Dark technical look with a side menu, data panels and the AI terminal (square edges) |
 
 **To preview:** use the red **Design** button at the bottom-left of any page, or add `?design=signal` (etc.) to a link. The choice is remembered as you browse.
 

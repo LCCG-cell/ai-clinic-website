@@ -18,14 +18,14 @@ export const SITE = {
 };
 
 // ─────────────────────────────────────────────────────────────
-// Design. Options: 'ledger' | 'signal' | 'console'
+// Design. Options: 'classic' (the original v1 look) | 'ledger' | 'signal' | 'console'
 // Each design has its own layout (src/designs/<id>/).
 // `showPicker: true` shows a floating "Design" button so you can preview each one.
 // Once you've chosen, set `default` and `showPicker: false` — only that design is
 // then built into the site.
 // ─────────────────────────────────────────────────────────────
 export const DESIGN = {
-  default: 'ledger' as import('./designs/registry').DesignId,
+  default: 'classic' as import('./designs/registry').DesignId,
   showPicker: true,
 };
 

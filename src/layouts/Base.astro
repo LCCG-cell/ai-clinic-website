@@ -1,8 +1,11 @@
 ---
 import '../styles/global.css';
+import '../designs/classic/design.css';
 import '../designs/ledger/design.css';
 import '../designs/signal/design.css';
 import '../designs/console/design.css';
+import ClassicHeader from '../designs/classic/Header.astro';
+import ClassicFooter from '../designs/classic/Footer.astro';
 import LedgerHeader from '../designs/ledger/Header.astro';
 import LedgerFooter from '../designs/ledger/Footer.astro';
 import SignalHeader from '../designs/signal/Header.astro';
@@ -70,12 +73,14 @@ const designFonts = Object.fromEntries(DESIGNS.map((d) => [d.id, fontsHref(d)]))
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
+    {show('classic') && <div class="d d-classic"><ClassicHeader path={path} /></div>}
     {show('ledger') && <div class="d d-ledger"><LedgerHeader path={path} /></div>}
     {show('signal') && <div class="d d-signal"><SignalHeader path={path} /></div>}
     {show('console') && <div class="d d-console"><ConsoleHeader path={path} /></div>}
 
     <main id="main"><slot /></main>
 
+    {show('classic') && <div class="d d-classic"><ClassicFooter /></div>}
     {show('ledger') && <div class="d d-ledger"><LedgerFooter /></div>}
     {show('signal') && <div class="d d-signal"><SignalFooter /></div>}
     {show('console') && <div class="d d-console"><ConsoleFooter /></div>}
