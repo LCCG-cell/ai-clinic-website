@@ -18,12 +18,14 @@ export const SITE = {
 };
 
 // ─────────────────────────────────────────────────────────────
-// Visual style. Options: 'clinic' | 'editorial' | 'midnight' | 'aurora' | 'mono'
-// `showPicker: true` shows a floating "Style" button so visitors (or you) can
-// preview every style. Once you've chosen, set `default` and turn the picker off.
+// Design. Options: 'ledger' | 'signal' | 'console'
+// Each design has its own layout (src/designs/<id>/).
+// `showPicker: true` shows a floating "Design" button so you can preview each one.
+// Once you've chosen, set `default` and `showPicker: false` — only that design is
+// then built into the site.
 // ─────────────────────────────────────────────────────────────
-export const STYLE = {
-  default: 'clinic' as import('./styles/themes').StyleId,
+export const DESIGN = {
+  default: 'ledger' as import('./designs/registry').DesignId,
   showPicker: true,
 };
 

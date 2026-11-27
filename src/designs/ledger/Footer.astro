@@ -1,0 +1,109 @@
+﻿---
+import { SITE, NAV } from '../../site.config';
+import Mark from './Mark.astro';
+
+const year = new Date().getFullYear();
+---
+<footer class="lf">
+  <div class="wrap">
+    <div class="cols">
+      <div class="col intro">
+        <p class="label">(AI Clinic)</p>
+        <p class="blurb">{SITE.tagline}. Designed, built and supported in Christchurch.</p>
+        <a class="cta" href={SITE.bookingUrl} target="_blank" rel="noopener">{SITE.cta}<span aria-hidden="true">→</span></a>
+      </div>
+
+      <nav class="col" aria-label="Footer">
+        <p class="label">Explore</p>
+        <ul>
+          <li><a href="/">Home</a></li>
+          {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="col">
+        <p class="label">Contact</p>
+        <ul>
+          <li><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></li>
+          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li><address>{SITE.address}</address></li>
+        </ul>
+      </div>
+
+      <div class="col">
+        <p class="label">{SITE.parent.name}</p>
+        <p class="parent">AI Clinic is the AI development division of {SITE.parent.name}, bringing decades of IT experience to every build.</p>
+        <a class="ext" href={SITE.parent.url} rel="noopener">computerclinic.nz<span aria-hidden="true"> ↗</span></a>
+      </div>
+    </div>
+
+    <div class="word" aria-hidden="true">
+      <span class="w">AI Clinic</span>
+      <span class="m"><Mark size={64} /></span>
+    </div>
+
+    <div class="base">
+      <span>© {year} {SITE.name}. A division of <a href={SITE.parent.url} rel="noopener">{SITE.parent.name}</a>.</span>
+      <span>Christchurch, Aotearoa New Zealand</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .lf { border-top: 1px solid var(--line); margin-top: clamp(40px, 6vw, 80px); font-family: var(--font); background: var(--bg); color: var(--ink); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1.4fr 1.4fr; }
+  .col { padding: 36px 28px 44px; border-left: 1px solid var(--line-soft); }
+  .col:first-child { border-left: 0; padding-left: 0; }
+  .col:last-child { padding-right: 0; }
+  .label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+  .blurb { font-family: var(--display); font-size: clamp(1.5rem, 2.2vw, 1.9rem); line-height: 1.12; max-width: 18ch; margin-bottom: 24px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  a { color: var(--ink); text-decoration: none; }
+  a:hover { color: var(--brand); text-decoration: underline; }
+  address { font-style: normal; color: var(--ink-2); max-width: 24ch; }
+  .parent { color: var(--ink-2); font-size: 0.95rem; }
+  .ext { font-weight: 500; }
+
+  .cta {
+    display: inline-flex; gap: 10px; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    border-bottom: 1px solid var(--ink); padding: 6px 0;
+  }
+  .cta:hover { text-decoration: none; border-color: var(--brand); }
+
+  .word {
+    border-top: 1px solid var(--line);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 2vw;
+    padding-top: 12px; overflow: hidden;
+    container-type: inline-size;
+  }
+  /* Sized from the container width so "AI Clinic" plus the mark always spans the full row. */
+  .w {
+    font-family: var(--display); font-size: 33.5cqi; line-height: 0.8; letter-spacing: -0.035em;
+    white-space: nowrap; padding-bottom: 0.07em; margin-left: -0.03em;
+  }
+  .m { width: 11cqi; padding-bottom: 3.2cqi; }
+  .m :global(svg) { width: 100%; height: auto; }
+
+  .base {
+    border-top: 1px solid var(--line); padding: 18px 0 28px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  .base a { color: var(--muted); text-decoration: underline; }
+  .base a:hover { color: var(--brand); }
+
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: 1fr 1fr; }
+    .col { padding: 28px 20px 32px; }
+    .col:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .col:nth-child(even) { padding-right: 0; }
+    .col:nth-child(n + 3) { border-top: 1px solid var(--line-soft); }
+  }
+  @media (max-width: 560px) {
+    .cols { grid-template-columns: 1fr; }
+    .col, .col:nth-child(even) { border-left: 0; padding: 24px 0 28px; }
+    .col + .col { border-top: 1px solid var(--line-soft); }
+  }
+</style>

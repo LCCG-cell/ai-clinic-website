@@ -75,21 +75,21 @@ Open http://localhost:8788. This builds the site and runs it with the Cloudflare
 
 ---
 
-## 🎨 Website styles
+## 🎨 Website designs
 
-The site has five built-in styles. All of them use the same pages and content:
+The site has three complete designs. Each has its own layout, header, footer and home page, and all use square edges and Computer Clinic red. They share the same content (services, case studies, blog, contact details).
 
-| Style | Look |
+| Design | Look |
 |---|---|
-| `clinic` | Computer Clinic red, friendly and clean (default) |
-| `editorial` | White, monochrome, serif headings, one red accent, square corners |
-| `midnight` | Near-black, warm serif type, copper highlights |
-| `aurora` | Indigo night, ember-orange glow, frosted rounded cards |
-| `mono` | Bold uppercase headings, monospace text, lime highlights, hard borders |
+| `ledger` | Editorial grid, huge serif headlines, hairline rules, white space (default) |
+| `signal` | Bold full-width red and black blocks, giant uppercase headlines, thick borders |
+| `console` | Dark technical look with a side menu, data panels and a live "terminal" |
 
-**To preview:** use the **Style** button at the bottom-left of any page, or add `?style=aurora` (etc.) to a link. The choice is remembered as you browse.
+**To preview:** use the red **Design** button at the bottom-left of any page, or add `?design=signal` (etc.) to a link. The choice is remembered as you browse.
 
-**To choose one for launch:** in `src/site.config.ts`, set `STYLE.default` to the style you want and `showPicker: false`. Visitors then only see that style, and the picker disappears.
+**To choose one for launch:** in `src/site.config.ts`, set `DESIGN.default` to the design you want and `showPicker: false`. Only that design is then built into the site, and the button disappears.
+
+**Where each design lives:** `src/designs/<name>/`. That folder holds `Header.astro`, `Footer.astro` and `Home.astro` (layout), plus `design.css`, which styles every page for that design.
 
 ---
 
@@ -100,8 +100,9 @@ The site has five built-in styles. All of them use the same pages and content:
 | Phone, email, address, tagline | `src/site.config.ts` |
 | Services | `src/data/services.ts` |
 | Home / About / Contact pages | `src/pages/*.astro` |
-| Colours & fonts | `src/styles/global.css` (one block per style) |
-| Which style is live | `src/site.config.ts` → `STYLE` |
+| Colours, fonts & layout | `src/designs/<name>/design.css` |
+| Header / footer / home page | `src/designs/<name>/*.astro` |
+| Which design is live | `src/site.config.ts` → `DESIGN` |
 | Logo | `src/components/Logo.astro` and `public/favicon.svg` |
 
 Run locally:

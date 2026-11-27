@@ -1,0 +1,463 @@
+---
+import { SITE } from '../../site.config';
+import { SERVICES, INDUSTRIES } from '../../data/services';
+import { CASE_STUDIES } from '../../data/case-studies';
+import { readingTime } from '../../lib/blog';
+
+const { posts = [] } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Terminal run. Every line is illustrative.
+const run = [
+  { k: 'cmd', text: 'ai-clinic run invoice-intake --source accounts-inbox' },
+  { k: 'out', ts: '09:00:01', text: 'Connected to Microsoft 365 mailbox' },
+  { k: 'out', ts: '09:00:03', text: 'Found 38 new emails, 31 with attachments' },
+  { k: 'out', ts: '09:00:08', text: 'Reading invoices … 31/31 parsed' },
+  { k: 'out', ts: '09:00:12', text: 'Matching suppliers to Xero contacts … 29 matched' },
+  { k: 'warn', ts: '09:00:12', text: '2 unknown suppliers flagged for review' },
+  { k: 'out', ts: '09:00:15', text: 'Drafting 29 bills in Xero (awaiting approval)' },
+  { k: 'out', ts: '09:00:18', text: 'Drafting replies to 7 supplier queries' },
+  { k: 'out', ts: '09:00:19', text: 'Summary posted to Teams #accounts' },
+  { k: 'ok', text: 'Done. 2.5 hrs of manual entry saved' },
+];
+
+// Sparkline helper: values → SVG polyline points in a 120 x 32 box.
+const spark = (v: number[]) => {
+  const min = Math.min(...v), max = Math.max(...v);
+  return v
+    .map((y, i) => `${((i / (v.length - 1)) * 118 + 1).toFixed(1)},${(30 - ((y - min) / (max - min || 1)) * 28).toFixed(1)}`)
+    .join(' ');
+};
+const metrics = [
+  { key: 'it_experience', value: 'Decades', label: 'of hands-on IT work through Computer Clinic', example: false, line: [2, 3, 3, 5, 6, 6, 8, 9, 11, 12] },
+  { key: 'quote_model', value: 'Fixed', label: 'clear quotes agreed before any build starts', example: false, line: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5] },
+  { key: 'admin_saved', value: '14 hrs/wk', label: 'admin time saved by one invoicing automation', example: true, line: [1, 2, 2, 4, 6, 7, 9, 10, 12, 14] },
+  { key: 'inbox_auto', value: '70%', label: 'of shared-inbox emails sorted and filed automatically', example: true, line: [8, 14, 22, 31, 40, 48, 55, 61, 66, 70] },
+];
+
+const steps = [
+  { id: 'P1', name: 'Consult', text: 'We sit down with your team, map how the work really happens and find where the hours go.' },
+  { id: 'P2', name: 'Scope & quote', text: 'You get a written scope and a fixed, clear quote. No open-ended billing.' },
+  { id: 'P3', name: 'Build & test', text: 'We build against your real systems, with human approval steps wherever they matter.' },
+  { id: 'P4', name: 'Run & support', text: 'We host, monitor and update it, with local support from people in Christchurch.' },
+];
+
+const reports = CASE_STUDIES.slice(0, 3);
+const anyExamples = reports.some((c) => c.example);
+const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+<div class="console-home">
+  <!-- 00 / hero -->
+  <section class="hero" aria-labelledby="console-hero-title">
+    <div class="hero-copy">
+      <p class="prompt"><span class="path">~/ai-clinic</span> <span class="dollar">$</span> whoami</p>
+      <h1 id="console-hero-title">Custom AI that takes on <span class="red">the busywork</span><span class="cursor" aria-hidden="true"></span></h1>
+      <p class="lead">We design, build and support automations, dashboards and apps around the way your team already works. A division of Computer Clinic in Christchurch, with decades of IT experience behind every build.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="/contact/">{SITE.cta} <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="/services/">View services</a>
+      </div>
+      <dl class="facts">
+        <div><dt>base</dt><dd>Christchurch, NZ</dd></div>
+        <div><dt>quotes</dt><dd>fixed &amp; clear</dd></div>
+        <div><dt>data</dt><dd>Privacy Act-aware</dd></div>
+        <div><dt>support</dt><dd>local</dd></div>
+      </dl>
+    </div>
+
+    <div class="term" id="console-term">
+      <div class="strip">
+        <span>run.log · invoice-intake</span>
+        <span class="strip-r"><span class="tag-ex">example</span><button type="button" class="console-replay" hidden>↻ replay</button></span>
+      </div>
+      <p class="sr">Illustrative automation run: reads 31 invoices from an inbox, matches suppliers in Xero, drafts bills and replies for approval, and saves about 2.5 hours.</p>
+      <div class="console-term-body body" aria-hidden="true">
+        {run.map((l) => (
+          <div class={`ln ln-${l.k}`} data-text={l.text}>
+            {l.k === 'cmd' && <span class="ps">$</span>}
+            {l.ts && <span class="ts">[{l.ts}]</span>}
+            {l.k === 'warn' && <span class="flag">!</span>}
+            {l.k === 'ok' && <span class="flag">✓</span>}
+            <span class="tx">{l.text}</span>
+          </div>
+        ))}
+        <div class="ln ln-idle"><span class="ps">$</span><span class="caret"></span></div>
+      </div>
+      <div class="strip strip-foot"><span>Illustrative run. Nothing is sent without your approval.</span></div>
+    </div>
+  </section>
+
+  <!-- 01 / services -->
+  <section class="blk" aria-labelledby="console-svc-title">
+    <div class="strip"><span>01 / services.index</span><span>{SERVICES.length} entries</span></div>
+    <div class="head">
+      <h2 id="console-svc-title">What we build</h2>
+      <p>Six ways we put AI to work. Each one is designed around your systems and supported after launch.</p>
+    </div>
+    <div class="svc-table">
+      <div class="svc-row svc-hd" aria-hidden="true">
+        <span>ID</span><span>Service</span><span>What it does</span><span class="ar">→</span>
+      </div>
+      {SERVICES.map((s, i) => (
+        <a class="svc-row" href={`/services/#${s.slug}`}>
+          <span class="id">S-{pad(i + 1)}</span>
+          <span class="nm">{s.title}{s.core && <em>core</em>}</span>
+          <span class="ds">{s.summary}</span>
+          <span class="ar" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 02 / metrics -->
+  <section class="blk" aria-labelledby="console-met-title">
+    <div class="strip"><span>02 / metrics</span><span>“example” = illustrative</span></div>
+    <h2 id="console-met-title" class="sr">At a glance</h2>
+    <div class="tiles">
+      {metrics.map((m) => (
+        <div class="tile">
+          <div class="tile-top">
+            <span class="key">{m.key}</span>
+            {m.example ? <span class="tag-ex">example</span> : <span class="live"><i aria-hidden="true"></i>fact</span>}
+          </div>
+          <p class="val">{m.value}</p>
+          <p class="lbl">{m.label}</p>
+          <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={spark(m.line)} fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+          </svg>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 03 / process -->
+  <section class="blk" aria-labelledby="console-proc-title">
+    <div class="strip"><span>03 / pipeline</span><span>4 stages</span></div>
+    <div class="head">
+      <h2 id="console-proc-title">How a project runs</h2>
+      <p>The same four stages every time, so you always know what happens next and what it costs.</p>
+    </div>
+    <ol class="pipe">
+      {steps.map((s, i) => (
+        <li class="stage">
+          <span class="sid">{s.id}</span>
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+          {i < steps.length - 1 && <span class="join" aria-hidden="true"></span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- 04 / case studies -->
+  <section class="blk" aria-labelledby="console-cs-title">
+    <div class="strip"><span>04 / run reports</span><a href="/case-studies/">all reports →</a></div>
+    <div class="head">
+      <h2 id="console-cs-title">What changes after go-live</h2>
+      {anyExamples && <p class="note">These are illustrative examples based on common projects, not real client engagements. <a href="/case-studies/">See all case studies</a>.</p>}
+    </div>
+    <div class="reports">
+      {reports.map((c, i) => (
+        <article class="report">
+          <div class="r-strip"><span>report #{pad(i + 1)}</span><span class="tag-ex">{c.example ? 'example' : 'client'}</span></div>
+          <div class="r-body">
+            <h3><a href={`/case-studies/#${c.slug}`}>{c.title}</a></h3>
+            <dl class="kv">
+              <div><dt>client</dt><dd>{c.client}</dd></div>
+              <div><dt>industry</dt><dd>{c.industry}</dd></div>
+              <div><dt>size</dt><dd>{c.size}</dd></div>
+            </dl>
+            <dl class="kv res">
+              {c.results.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+            </dl>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 05 + 06 / industries and changelog -->
+  <section class="blk split" aria-label="Industries and latest posts">
+    <div class="half">
+      <div class="strip"><span>05 / industries</span><span>{INDUSTRIES.length}</span></div>
+      <div class="pad">
+        <h2>Who we work with</h2>
+        <p class="cmd"><span class="dollar">$</span> list --industries</p>
+        <ul class="inds">{INDUSTRIES.map((i) => <li>{i}</li>)}</ul>
+      </div>
+    </div>
+    <div class="half">
+      <div class="strip"><span>06 / changelog</span><a href="/blog/">blog →</a></div>
+      <div class="pad">
+        <h2>Latest from the blog</h2>
+        {posts.length === 0 ? (
+          <p class="muted">No entries yet.</p>
+        ) : (
+          <ul class="log">
+            {posts.map((p: any) => (
+              <li>
+                <a href={`/blog/${p.id}/`}>
+                  <time datetime={p.data.date.toISOString()}>{isoDate(p.data.date)}</time>
+                  <span class="t">{p.data.title}</span>
+                  <span class="rt">{readingTime(p.body)} min</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 / close -->
+  <section class="close" aria-labelledby="console-close-title">
+    <div class="strip"><span>07 / next step</span><span><i class="ok" aria-hidden="true"></i>accepting projects</span></div>
+    <div class="close-in">
+      <div>
+        <h2 id="console-close-title"><span class="red">&gt;</span> Ready when you are</h2>
+        <p>Tell us what is slowing your team down. We will come back with a plan and a fixed quote.</p>
+      </div>
+      <div class="close-act">
+        <a class="btn btn-primary" href={SITE.bookingUrl} target="_blank" rel="noopener">Book an appointment <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href="/contact/">Send a message</a>
+        <a class="tel" href={`tel:${SITE.phoneHref}`}>or call {SITE.phone}</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const term = document.getElementById('console-term');
+  const body = term?.querySelector<HTMLElement>('.console-term-body');
+  const replay = term?.querySelector<HTMLButtonElement>('.console-replay');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (term && body && replay && !reduce.matches) {
+    const lines = Array.from(body.querySelectorAll<HTMLElement>('.ln'));
+    let timers: number[] = [];
+    const wait = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+
+    const play = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      replay.hidden = true;
+      body.classList.add('console-playing');
+      lines.forEach((l) => l.classList.remove('console-shown'));
+      let t = 300;
+      lines.forEach((l) => {
+        const tx = l.querySelector<HTMLElement>('.tx');
+        if (l.classList.contains('ln-cmd') && tx) {
+          const full = l.dataset.text || '';
+          wait(() => { tx.textContent = ''; l.classList.add('console-shown'); }, t);
+          for (let i = 1; i <= full.length; i++) wait(() => { tx.textContent = full.slice(0, i); }, t + 40 + i * 28);
+          t += 40 + full.length * 28 + 450;
+        } else {
+          wait(() => l.classList.add('console-shown'), t);
+          t += l.classList.contains('ln-ok') ? 500 : 380 + Math.random() * 260;
+        }
+      });
+      wait(() => { replay.hidden = false; }, t);
+    };
+
+    replay.addEventListener('click', play);
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); play(); }
+    }, { threshold: 0.3 });
+    io.observe(term);
+  }
+</script>
+
+<style>
+  .console-home { border-bottom: 1px solid var(--line); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .red { color: var(--brand); }
+
+  /* Shared panel label strip */
+  .strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 34px;
+    padding: 7px 24px; border-bottom: 1px solid var(--line); background: var(--surface);
+    font: 0.72rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  }
+  .strip a { color: var(--ink-2); text-decoration: none; }
+  .strip a:hover { color: var(--brand); }
+  .tag-ex {
+    display: inline-block; padding: 1px 6px; border: 1px solid var(--line); color: var(--muted);
+    font: 0.66rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  .blk { border-top: 1px solid var(--line); }
+  .head { padding: 36px 24px 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px 40px; align-items: end; }
+  .head h2 { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 600; }
+  .head p { margin: 0; color: var(--ink-2); max-width: 60ch; }
+  .head .note { font-size: 0.9rem; color: var(--muted); }
+  @media (max-width: 860px) { .head { grid-template-columns: 1fr; } }
+
+  /* ── Hero ───────────────────────── */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: min(720px, calc(100vh - 0px)); }
+  .hero-copy { padding: clamp(40px, 6vw, 88px) clamp(20px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; }
+  .prompt { font: 0.9rem/1.4 var(--mono); color: var(--muted); margin: 0 0 22px; }
+  .prompt .path { color: var(--brand); }
+  .prompt .dollar { color: var(--ink-2); }
+  .hero h1 { font-size: clamp(2.2rem, 4.6vw, 4rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.015em; margin: 0 0 22px; max-width: 16ch; }
+  .cursor { display: inline-block; width: 0.5em; height: 0.82em; margin-left: 0.1em; background: var(--brand); vertical-align: -0.04em; animation: console-blink 1.06s steps(1) infinite; }
+  @keyframes console-blink { 50% { opacity: 0; } }
+  .hero .lead { font-size: 1.12rem; color: var(--ink-2); max-width: 54ch; margin: 0 0 30px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+  .facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0; margin: 0; border: 1px solid var(--line); width: fit-content; max-width: 100%; }
+  .facts div { padding: 10px 16px; border-right: 1px solid var(--line); }
+  .facts div:last-child { border-right: 0; }
+  .facts dt { font: 0.66rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .facts dd { margin: 3px 0 0; font: 0.84rem/1.3 var(--mono); color: var(--ink); }
+
+  .term { border-left: 1px solid var(--line); background: #0a0b0d; display: flex; flex-direction: column; min-width: 0; }
+  .strip-r { display: inline-flex; gap: 10px; align-items: center; }
+  .console-replay {
+    font: 0.68rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+    background: transparent; color: var(--ink-2); border: 1px solid var(--line); padding: 1px 7px;
+  }
+  .console-replay:hover { color: var(--brand); border-color: var(--brand); }
+  .console-replay[hidden] { display: none; }
+  .body { flex: 1; padding: 24px; font: 0.84rem/1.75 var(--mono); color: var(--ink-2); overflow-x: auto; display: flex; flex-direction: column; justify-content: center; }
+  .ln { display: flex; gap: 10px; white-space: pre-wrap; min-height: 1.75em; }
+  .body.console-playing .ln { visibility: hidden; }
+  .body.console-playing .ln.console-shown { visibility: visible; }
+  .body.console-playing .ln-idle { visibility: visible; }
+  .ps { color: var(--brand); }
+  .ts { color: #6f747c; flex-shrink: 0; }
+  .ln-cmd { color: var(--ink); margin-bottom: 8px; }
+  .ln-warn .flag, .ln-warn .tx { color: #f0b429; }
+  .ln-ok { margin-top: 10px; color: var(--ink); font-weight: 600; }
+  .ln-ok .flag { color: var(--ok, #3ddc84); }
+  .ln-idle { margin-top: 8px; }
+  .caret { display: inline-block; width: 0.6em; height: 1.1em; background: var(--ink-2); vertical-align: -0.2em; animation: console-blink 1.06s steps(1) infinite; }
+  .strip-foot { border-bottom: 0; border-top: 1px solid var(--line); text-transform: none; letter-spacing: 0.02em; }
+
+  @media (max-width: 1180px) {
+    .hero { grid-template-columns: 1fr; min-height: 0; }
+    .term { border-left: 0; border-top: 1px solid var(--line); }
+    .body { min-height: 380px; justify-content: flex-start; }
+  }
+
+  /* ── Services table ─────────────── */
+  .svc-table { border-top: 1px solid var(--line); }
+  .svc-row {
+    display: grid; grid-template-columns: 90px minmax(200px, 1.1fr) minmax(0, 2fr) 48px; align-items: center;
+    border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink-2); position: relative;
+  }
+  .svc-row > span { padding: 18px 24px 18px 0; }
+  .svc-row > span:first-child { padding-left: 24px; }
+  .svc-hd { font: 0.7rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+  .svc-hd > span { padding-top: 10px; padding-bottom: 10px; }
+  a.svc-row::before { content: ''; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px; background: transparent; }
+  a.svc-row:hover, a.svc-row:focus-visible { background: var(--surface-2); color: var(--ink); }
+  a.svc-row:hover::before, a.svc-row:focus-visible::before { background: var(--brand); }
+  a.svc-row:focus-visible { outline-offset: -3px; }
+  .id { font: 0.8rem/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  a.svc-row:hover .id { color: var(--brand); }
+  .nm { font-weight: 600; color: var(--ink); font-size: 1.02rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .nm em { font: normal 0.62rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); border: 1px solid rgba(255, 59, 69, 0.45); padding: 0 5px; }
+  .ds { font-size: 0.96rem; }
+  .ar { text-align: right; font-family: var(--mono); color: var(--muted); }
+  a.svc-row:hover .ar { color: var(--brand); }
+  @media (max-width: 760px) {
+    .svc-hd { display: none; }
+    .svc-row { grid-template-columns: 66px minmax(0, 1fr) 32px; grid-template-areas: 'id nm ar' 'id ds ar'; align-items: start; padding: 16px 0; }
+    .svc-row > span { padding: 0 16px 0 0; }
+    .svc-row > span:first-child { padding-left: 16px; padding-top: 4px; }
+    .id { grid-area: id; } .nm { grid-area: nm; margin-bottom: 4px; } .ds { grid-area: ds; font-size: 0.93rem; } .ar { grid-area: ar; align-self: center; }
+  }
+
+  /* ── Metrics ────────────────────── */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+  .tile { background: var(--bg); padding: 22px 24px 18px; display: flex; flex-direction: column; min-width: 0; }
+  .tile-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 18px; }
+  .key { font: 0.72rem/1.3 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font: 0.66rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  .live i { width: 6px; height: 6px; background: var(--ok, #3ddc84); }
+  .val { font: 600 clamp(1.7rem, 2.6vw, 2.3rem)/1.05 var(--mono); color: var(--ink); margin: 0 0 8px; letter-spacing: -0.02em; }
+  .lbl { font-size: 0.9rem; color: var(--ink-2); margin: 0 0 18px; flex: 1; }
+  .spark { width: 100%; height: 32px; color: var(--brand); display: block; border-bottom: 1px solid var(--line); }
+  @media (max-width: 1180px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } .tile { padding: 20px 16px 16px; } }
+
+  /* ── Pipeline ───────────────────── */
+  .pipe { list-style: none; margin: 0; padding: 0 24px 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px; }
+  .stage { position: relative; border: 1px solid var(--line); background: var(--surface); padding: 20px 20px 22px; }
+  .sid { display: inline-block; font: 600 0.74rem/1 var(--mono); color: var(--brand); border: 1px solid var(--brand); padding: 5px 7px; margin-bottom: 18px; }
+  .stage h3 { font-size: 1.12rem; font-weight: 600; margin: 0 0 8px; }
+  .stage p { margin: 0; font-size: 0.93rem; color: var(--ink-2); }
+  .join { position: absolute; top: 32px; left: 100%; width: 44px; height: 1px; background: var(--brand); }
+  .join::after { content: ''; position: absolute; right: 0; top: -4px; border: 4px solid transparent; border-left: 6px solid var(--brand); border-right: 0; }
+  @media (max-width: 1180px) {
+    .pipe { grid-template-columns: 1fr; gap: 28px; max-width: 640px; }
+    .join { top: 100%; left: 32px; width: 1px; height: 28px; }
+    .join::after { right: auto; top: auto; bottom: 0; left: -4px; border: 4px solid transparent; border-top: 6px solid var(--brand); border-bottom: 0; }
+  }
+  @media (max-width: 520px) { .pipe { padding: 0 16px 32px; } }
+
+  /* ── Run reports ────────────────── */
+  .reports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+  .report { background: var(--bg); display: flex; flex-direction: column; min-width: 0; }
+  .r-strip { display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; border-bottom: 1px solid var(--line); font: 0.7rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .r-body { padding: 20px 20px 24px; }
+  .report h3 { font-size: 1.12rem; font-weight: 600; line-height: 1.3; margin: 0 0 16px; }
+  .report h3 a { color: var(--ink); text-decoration: none; }
+  .report h3 a:hover { color: var(--brand); text-decoration: underline; }
+  .kv { margin: 0; font: 0.8rem/1.4 var(--mono); border-top: 1px solid var(--line); }
+  .kv div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; color: var(--ink-2); }
+  .res { margin-top: 16px; }
+  .res div { grid-template-columns: 92px minmax(0, 1fr); align-items: baseline; }
+  .res dt { order: 2; color: var(--ink-2); font-family: var(--font); font-size: 0.86rem; }
+  .res dd { order: 1; color: var(--brand); font-weight: 600; font-size: 1rem; }
+  @media (max-width: 1180px) { .reports { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .r-body, .r-strip { padding-left: 16px; padding-right: 16px; } }
+
+  /* ── Industries + changelog ─────── */
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1px; background: var(--line); }
+  .half { background: var(--bg); min-width: 0; }
+  .pad { padding: 28px 24px 36px; }
+  .pad h2 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 600; margin: 0 0 16px; }
+  .cmd { font: 0.84rem/1.4 var(--mono); color: var(--muted); margin: 0 0 16px; }
+  .cmd .dollar { color: var(--brand); }
+  .inds { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .inds li { font: 0.8rem/1.4 var(--mono); color: var(--ink-2); border: 1px solid var(--line); padding: 6px 10px; background: var(--surface); }
+  .log { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .log li { border-bottom: 1px solid var(--line); }
+  .log a { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 13px 10px; text-decoration: none; color: var(--ink); }
+  .log a:hover { background: var(--surface); }
+  .log a:hover .t { color: var(--brand); }
+  .log time, .log .rt { font: 0.78rem/1.4 var(--mono); color: var(--muted); }
+  .log .t { font-weight: 500; }
+  @media (max-width: 1180px) { .split { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) {
+    .pad { padding: 24px 16px 30px; }
+    .log a { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 4px; }
+    .log time { grid-column: 1 / -1; }
+  }
+
+  /* ── Close ──────────────────────── */
+  .close { border-top: 1px solid var(--line); }
+  .close .strip .ok { display: inline-block; width: 7px; height: 7px; background: var(--ok, #3ddc84); margin-right: 8px; }
+  .close-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; padding: clamp(36px, 5vw, 64px) 24px; }
+  .close h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); font-weight: 600; margin: 0 0 10px; }
+  .close p { margin: 0; color: var(--ink-2); max-width: 52ch; }
+  .close-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .tel { font: 0.84rem/1.4 var(--mono); color: var(--ink-2); text-decoration: none; }
+  .tel:hover { color: var(--brand); }
+
+  @media (max-width: 520px) {
+    .strip { padding-left: 16px; padding-right: 16px; }
+    .head { padding: 28px 16px 22px; }
+    .facts { grid-template-columns: repeat(2, auto); }
+    .facts div:nth-child(2) { border-right: 0; }
+    .facts div:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+    .body { padding: 18px 16px; font-size: 0.76rem; }
+    .close-in { padding-left: 16px; padding-right: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor, .caret { animation: none; }
+  }
+</style>

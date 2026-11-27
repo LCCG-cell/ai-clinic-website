@@ -1,0 +1,148 @@
+﻿---
+import Mark from './Mark.astro';
+import { SITE, NAV } from '../../site.config';
+
+const { path = '/' } = Astro.props;
+const items = [{ href: '/', label: 'Index' }, ...NAV];
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<header class="rail" id="console-rail">
+  <div class="bar">
+    <a class="brand" href="/" aria-label={`${SITE.name} home`}><Mark /></a>
+    <button class="console-menu-btn" type="button" aria-expanded="false" aria-controls="console-rail-panel">
+      <span class="lbl">Menu</span>
+      <span class="ico" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div class="panel" id="console-rail-panel">
+    <p class="label">// navigation</p>
+    <nav aria-label="Main">
+      <ol>
+        {items.map((n, i) => (
+          <li>
+            <a href={n.href} class:list={[{ on: isActive(n.href) }]} aria-current={isActive(n.href) ? 'page' : undefined}>
+              <span class="num">{pad(i)}</span>
+              <span>{n.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="sys">
+      <p class="label">// status</p>
+      <p class="status"><span class="dot" aria-hidden="true"></span>Accepting projects</p>
+      <p class="kv"><span>tel</span><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></p>
+      <p class="kv"><span>loc</span><span class="v">Christchurch, NZ</span></p>
+    </div>
+
+    <div class="actions">
+      <a class="cta" href="/contact/">{SITE.cta} <span aria-hidden="true">→</span></a>
+      <a class="book" href={SITE.bookingUrl} target="_blank" rel="noopener">Book an appointment <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const rail = document.getElementById('console-rail');
+  if (rail) {
+    const btn = rail.querySelector<HTMLButtonElement>('.console-menu-btn');
+    const label = btn?.querySelector('.lbl');
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const setOpen = (open: boolean) => {
+      rail.toggleAttribute('data-open', open);
+      btn?.setAttribute('aria-expanded', String(open));
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+      document.documentElement.classList.toggle('console-lock', open);
+    };
+    btn?.addEventListener('click', () => setOpen(!rail.hasAttribute('data-open')));
+    rail.querySelectorAll('.panel a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && rail.hasAttribute('data-open')) { setOpen(false); btn?.focus(); }
+    });
+    desktop.addEventListener('change', () => setOpen(false));
+  }
+</script>
+
+<style>
+  .rail {
+    position: sticky; top: 0; z-index: 60;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; padding: 0 16px; }
+  .brand { text-decoration: none; display: inline-flex; }
+
+  .console-menu-btn {
+    display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; cursor: pointer;
+    font: 500 0.78rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+    background: transparent; color: var(--ink); border: 1px solid var(--line);
+  }
+  .console-menu-btn:hover { border-color: var(--brand); }
+  .ico { display: grid; gap: 4px; width: 14px; }
+  .ico i { display: block; height: 1.5px; background: currentColor; transition: transform .15s ease; }
+  .rail[data-open] .ico i:first-child { transform: translateY(2.75px) rotate(45deg); }
+  .rail[data-open] .ico i:last-child { transform: translateY(-2.75px) rotate(-45deg); }
+
+  .panel {
+    display: none; position: fixed; inset: 61px 0 0 0; overflow-y: auto; background: var(--bg);
+    padding: 24px 16px 32px; flex-direction: column; gap: 26px;
+  }
+  .rail[data-open] .panel { display: flex; }
+
+  .label { margin: 0 0 10px; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+  ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  li { border-bottom: 1px solid var(--line); }
+  nav a {
+    position: relative; display: flex; gap: 14px; align-items: baseline; padding: 13px 14px;
+    font-size: 0.92rem; color: var(--ink-2); text-decoration: none;
+  }
+  nav a::before { content: ''; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px; background: transparent; }
+  nav a:hover { color: var(--ink); background: var(--surface); }
+  nav a.on { color: var(--brand); background: var(--surface); }
+  nav a.on::before { background: var(--brand); }
+  .num { font-size: 0.74rem; color: var(--muted); }
+  nav a.on .num { color: var(--brand); }
+
+  .sys p { margin: 0; }
+  .status { display: flex; align-items: center; gap: 9px; font-size: 0.84rem; color: var(--ink); padding: 4px 0 10px; }
+  .dot { width: 8px; height: 8px; background: var(--ok, #3ddc84); box-shadow: 0 0 0 3px rgba(61, 220, 132, 0.15); flex-shrink: 0; }
+  .kv { display: flex; gap: 12px; font-size: 0.82rem; padding: 3px 0; }
+  .kv > span:first-child { color: var(--muted); width: 28px; flex-shrink: 0; }
+  .kv a { color: var(--ink); text-decoration: none; }
+  .kv a:hover { color: var(--brand); }
+  .kv .v { color: var(--ink-2); }
+
+  .actions { display: grid; gap: 12px; margin-top: auto; }
+  .cta {
+    display: flex; justify-content: space-between; align-items: center; padding: 13px 14px;
+    background: var(--red-fill, #c8202b); color: #fff; text-decoration: none;
+    font: 600 0.82rem/1.2 var(--mono); letter-spacing: 0.04em; border: 1px solid var(--red-fill, #c8202b);
+  }
+  .cta:hover { background: #a91a24; border-color: #a91a24; }
+  .book { font-size: 0.78rem; color: var(--ink-2); text-decoration: none; padding: 2px 0; }
+  .book:hover { color: var(--brand); text-decoration: underline; }
+
+  @media (min-width: 1024px) {
+    .rail {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--rail, 248px);
+      border-bottom: 0; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .bar { height: auto; padding: 22px 20px 20px; border-bottom: 1px solid var(--line); }
+    .console-menu-btn { display: none; }
+    .panel { display: flex; position: static; inset: auto; overflow: visible; flex: 1; padding: 22px 0 22px; gap: 24px; }
+    .panel > .label, .sys, .actions { padding: 0 20px; }
+    nav a { padding: 10px 20px; }
+  }
+  .panel > .label { margin-bottom: -16px; }
+  /* Leave room for the preview-only design picker in the bottom-left corner. */
+  :global(body:has(.dp)) .panel { padding-bottom: 80px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ico i { transition: none; }
+  }
+</style>

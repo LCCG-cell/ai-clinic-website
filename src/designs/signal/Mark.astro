@@ -1,0 +1,23 @@
+---
+// The AI Clinic red cross mark (same geometry as src/components/Logo.astro).
+// `tile` puts it on a solid square so it stays visible on red backgrounds.
+interface Props {
+  size?: number;
+  tile?: 'none' | 'white' | 'black';
+  class?: string;
+}
+const { size = 32, tile = 'none', class: cls = '' } = Astro.props;
+---
+<span class:list={['signal-mark', `signal-mark--${tile}`, cls]} aria-hidden="true">
+  <svg width={size} height={size} viewBox="0 0 64 64" focusable="false">
+    <path d="M23 4h18v19h19v18H41v19H23V41H4V23h19z" fill="#c8202b" />
+    <circle cx="32" cy="32" r="6.5" fill="none" stroke="#fff" stroke-width="3.5" />
+    <path d="M32 14v11.5M32 38.5V50M14 32h11.5M38.5 32H50" stroke="#fff" stroke-width="3.5" stroke-linecap="round" />
+  </svg>
+</span>
+<style>
+  .signal-mark { display: inline-grid; place-items: center; flex: none; line-height: 0; }
+  .signal-mark svg { display: block; }
+  .signal-mark--white { background: #fff; padding: 0.18em; }
+  .signal-mark--black { background: #111; padding: 0.18em; }
+</style>

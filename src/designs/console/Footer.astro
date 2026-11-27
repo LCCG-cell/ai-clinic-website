@@ -1,0 +1,67 @@
+﻿---
+import Mark from './Mark.astro';
+import { SITE, NAV } from '../../site.config';
+const year = new Date().getFullYear();
+---
+<footer class="console-footer">
+  <div class="cols">
+    <div class="col brandcol">
+      <a href="/" class="brand" aria-label={`${SITE.name} home`}><Mark size={28} /></a>
+      <p>{SITE.tagline}. Bespoke automations, dashboards, apps and assistants, built in Christchurch.</p>
+    </div>
+    <div class="col">
+      <p class="label">// nav</p>
+      <ul>
+        {NAV.map((n, i) => <li><a href={n.href}><span class="n">{String(i + 1).padStart(2, '0')}</span>{n.label}</a></li>)}
+      </ul>
+    </div>
+    <div class="col">
+      <p class="label">// contact</p>
+      <ul>
+        <li><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></li>
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li class="addr">{SITE.address}</li>
+        <li><a href={SITE.bookingUrl} target="_blank" rel="noopener">Book an appointment ↗</a></li>
+      </ul>
+    </div>
+    <div class="col">
+      <p class="label">// parent</p>
+      <p class="parent">AI Clinic is the AI development division of <a href={SITE.parent.url}>{SITE.parent.name}</a>, backed by decades of IT experience.</p>
+      <a class="out" href={SITE.parent.url}>{SITE.parent.url.replace(/^https?:\/\//, '')} ↗</a>
+    </div>
+  </div>
+  <div class="statusline">
+    <span>© {year} {SITE.name}</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <span>Christchurch, NZ</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <span class="ok"><i aria-hidden="true"></i>all systems normal</span>
+  </div>
+</footer>
+
+<style>
+  .console-footer { background: var(--surface); border-top: 1px solid var(--line); font-family: var(--mono); color: var(--ink-2); }
+  .cols { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr 1.2fr; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+  .col { background: var(--surface); padding: 28px 24px; font-size: 0.82rem; min-width: 0; }
+  .brand { text-decoration: none; display: inline-flex; margin-bottom: 14px; }
+  .brandcol p { font-family: var(--font); font-size: 0.9rem; color: var(--ink-2); margin: 0; max-width: 34ch; }
+  .label { margin: 0 0 12px; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  a { color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  a:hover { color: var(--brand); text-decoration: underline; }
+  .n { color: var(--muted); margin-right: 10px; }
+  .addr { color: var(--muted); }
+  .parent { margin: 0 0 10px; line-height: 1.6; }
+  .out { color: var(--brand); }
+  .statusline { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 14px 24px 18px; font-size: 0.76rem; color: var(--muted); }
+  .ok { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+  .ok i { width: 7px; height: 7px; background: var(--ok, #3ddc84); display: inline-block; }
+  @media (max-width: 1180px) { .cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) {
+    .cols { grid-template-columns: 1fr; }
+    .col { padding: 22px 16px; }
+    .statusline { padding: 14px 16px 18px; }
+  }
+  /* Clear the preview-only design picker on narrow screens. */
+  @media (max-width: 1023px) { :global(body:has(.dp)) .statusline { padding-bottom: 76px; } }
+</style>

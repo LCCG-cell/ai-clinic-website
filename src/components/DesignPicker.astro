@@ -1,0 +1,76 @@
+---
+// Floating design picker. Shown only when DESIGN.showPicker is true (src/site.config.ts).
+import { DESIGNS, fontsHref } from '../designs/registry';
+const designs = DESIGNS.map((d) => ({ id: d.id, href: fontsHref(d) }));
+---
+<div class="dp">
+  <button class="dp-toggle" aria-expanded="false" aria-controls="dp-panel">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>
+    <span>Design</span>
+  </button>
+  <div id="dp-panel" class="dp-panel" role="group" aria-label="Choose a website design" hidden>
+    <p class="dp-title">Website design</p>
+    {DESIGNS.map((d) => (
+      <button class="dp-opt" data-design-id={d.id} aria-pressed="false">
+        <span class="sw" aria-hidden="true">
+          <i style={`background:${d.swatch[0]}`}></i><i style={`background:${d.swatch[1]}`}></i><i style={`background:${d.swatch[2]}`}></i>
+        </span>
+        <span class="txt"><b>{d.name}</b><small>{d.description}</small></span>
+      </button>
+    ))}
+  </div>
+</div>
+
+<script define:vars={{ designs }}>
+  const root = document.documentElement;
+  const wrap = document.querySelector('.dp');
+  const toggle = wrap.querySelector('.dp-toggle');
+  const panel = wrap.querySelector('.dp-panel');
+  const opts = wrap.querySelectorAll('.dp-opt');
+  const mark = () => opts.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.designId === root.dataset.design)));
+  const setOpen = (open) => { toggle.setAttribute('aria-expanded', String(open)); panel.hidden = !open; };
+
+  toggle.addEventListener('click', () => setOpen(panel.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+  opts.forEach((o) =>
+    o.addEventListener('click', () => {
+      const id = o.dataset.designId;
+      const def = designs.find((d) => d.id === id);
+      root.dataset.design = id;
+      const link = document.getElementById('design-fonts');
+      if (link && def) link.href = def.href;
+      try { localStorage.setItem('aic-design', id); } catch (e) {}
+      const url = new URL(location.href);
+      url.searchParams.set('design', id);
+      history.replaceState(null, '', url);
+      mark();
+      window.scrollTo({ top: 0 });
+    }),
+  );
+  mark();
+</script>
+
+<style>
+  .dp { position: fixed; left: 16px; bottom: 16px; z-index: 90; font: 14px/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .dp-toggle {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer; font: 600 13px/1 system-ui, sans-serif;
+    letter-spacing: 0.06em; text-transform: uppercase; background: #c8202b; color: #fff; border: 2px solid #111;
+    box-shadow: 3px 3px 0 #111;
+  }
+  .dp-toggle:hover { background: #a3141e; }
+  .dp-panel {
+    position: absolute; left: 0; bottom: calc(100% + 10px); width: min(300px, calc(100vw - 32px));
+    background: #fff; color: #111; padding: 8px; display: grid; gap: 2px; border: 2px solid #111; box-shadow: 4px 4px 0 #111;
+  }
+  .dp-panel[hidden] { display: none; }
+  .dp-title { margin: 6px 8px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6b6b; }
+  .dp-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; cursor: pointer; background: transparent; border: 1px solid transparent; text-align: left; color: inherit; font: inherit; }
+  .dp-opt:hover { background: #f4f4f2; }
+  .dp-opt[aria-pressed='true'] { border-color: #111; background: #f4f4f2; }
+  .sw { display: inline-flex; flex-shrink: 0; border: 1px solid #111; }
+  .sw i { width: 14px; height: 30px; display: block; }
+  .txt { display: grid; gap: 1px; }
+  .txt b { font-size: 14px; }
+  .txt small { font-size: 12px; color: #6b6b6b; }
+</style>
