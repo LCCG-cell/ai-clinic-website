@@ -3,7 +3,7 @@
 # Open https://aiclinic.nz/admin/ to write and publish posts in the browser.
 backend:
   name: github
-  repo: YOUR-GITHUB-USERNAME/aiclinic-site   # ← change to your GitHub repo
+  repo: LCCG-cell/ai-clinic-website
   branch: main
 
 site_url: https://aiclinic.nz
