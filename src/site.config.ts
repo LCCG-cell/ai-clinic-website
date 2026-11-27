@@ -17,6 +17,16 @@ export const SITE = {
   cta: 'Book a consultation',
 };
 
+// ─────────────────────────────────────────────────────────────
+// Visual style. Options: 'clinic' | 'editorial' | 'midnight' | 'aurora' | 'mono'
+// `showPicker: true` shows a floating "Style" button so visitors (or you) can
+// preview every style. Once you've chosen, set `default` and turn the picker off.
+// ─────────────────────────────────────────────────────────────
+export const STYLE = {
+  default: 'clinic' as import('./styles/themes').StyleId,
+  showPicker: true,
+};
+
 export const NAV = [
   { href: '/services/', label: 'Services' },
   { href: '/case-studies/', label: 'Case Studies' },

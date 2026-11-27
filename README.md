@@ -75,6 +75,24 @@ Open http://localhost:8788. This builds the site and runs it with the Cloudflare
 
 ---
 
+## 🎨 Website styles
+
+The site has five built-in styles. All of them use the same pages and content:
+
+| Style | Look |
+|---|---|
+| `clinic` | Computer Clinic red, friendly and clean (default) |
+| `editorial` | White, monochrome, serif headings, one red accent, square corners |
+| `midnight` | Near-black, warm serif type, copper highlights |
+| `aurora` | Indigo night, ember-orange glow, frosted rounded cards |
+| `mono` | Bold uppercase headings, monospace text, lime highlights, hard borders |
+
+**To preview:** use the **Style** button at the bottom-left of any page, or add `?style=aurora` (etc.) to a link. The choice is remembered as you browse.
+
+**To choose one for launch:** in `src/site.config.ts`, set `STYLE.default` to the style you want and `showPicker: false`. Visitors then only see that style, and the picker disappears.
+
+---
+
 ## 🛠 Editing the site
 
 | To change… | Edit |
@@ -82,7 +100,8 @@ Open http://localhost:8788. This builds the site and runs it with the Cloudflare
 | Phone, email, address, tagline | `src/site.config.ts` |
 | Services | `src/data/services.ts` |
 | Home / About / Contact pages | `src/pages/*.astro` |
-| Colours & fonts | `src/styles/global.css` (top of file) |
+| Colours & fonts | `src/styles/global.css` (one block per style) |
+| Which style is live | `src/site.config.ts` → `STYLE` |
 | Logo | `src/components/Logo.astro` and `public/favicon.svg` |
 
 Run locally:

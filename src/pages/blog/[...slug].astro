@@ -88,10 +88,10 @@ const jsonLd = {
   .prose :global(strong) { color: var(--ink); }
   .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; margin: 0 0 1.2em; }
   .prose :global(li) { margin-bottom: 0.4em; }
-  .prose :global(img) { border-radius: 12px; margin: 1.5em 0; }
-  .prose :global(blockquote) { margin: 1.5em 0; padding: 4px 22px; border-left: 4px solid var(--brand); background: var(--surface-2); border-radius: 0 12px 12px 0; }
-  .prose :global(code) { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
-  .prose :global(pre) { background: #0b1324; color: #eef1f8; padding: 18px; border-radius: 12px; overflow-x: auto; }
+  .prose :global(img) { border-radius: var(--radius-sm); margin: 1.5em 0; }
+  .prose :global(blockquote) { margin: 1.5em 0; padding: 4px 22px; border-left: 4px solid var(--accent); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .prose :global(code) { background: var(--surface-2); padding: 2px 6px; border-radius: calc(var(--radius-sm) / 2); font-size: 0.9em; }
+  .prose :global(pre) { background: var(--code-bg); color: #eef1f8; padding: 18px; border-radius: var(--radius-sm); overflow-x: auto; }
   .prose :global(pre code) { background: none; padding: 0; }
   .prose :global(table) { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; display: block; overflow-x: auto; }
   .prose :global(th), .prose :global(td) { border: 1px solid var(--line); padding: 10px 12px; text-align: left; }

@@ -1,7 +1,13 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
-import { SITE, NAV } from '../site.config';
+import StylePicker from '../components/StylePicker.astro';
+import { SITE, NAV, STYLE } from '../site.config';
+import { STYLES, fontsHref } from '../styles/themes';
+
+const defaultStyle = STYLES.find((s) => s.id === STYLE.default) ?? STYLES[0];
+const styleFonts = Object.fromEntries(STYLES.map((s) => [s.id, fontsHref(s)]));
+const picker = STYLE.showPicker;
 
 interface Props {
   title?: string;
@@ -17,7 +23,7 @@ const path = Astro.url.pathname;
 const year = new Date().getFullYear();
 ---
 <!doctype html>
-<html lang="en-NZ">
+<html lang="en-NZ" data-style={defaultStyle.id}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -36,7 +42,20 @@ const year = new Date().getFullYear();
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link id="style-fonts" href={fontsHref(defaultStyle)} rel="stylesheet" />
+    {picker && (
+      <script is:inline define:vars={{ styleFonts }}>
+        // Apply a previewed style (from ?style= or the last pick) before the page paints.
+        (function () {
+          var id = new URLSearchParams(location.search).get('style');
+          if (!id) { try { id = localStorage.getItem('aic-style'); } catch (e) {} }
+          if (id && styleFonts[id]) {
+            document.documentElement.dataset.style = id;
+            document.getElementById('style-fonts').href = styleFonts[id];
+          }
+        })();
+      </script>
+    )}
     <slot name="head" />
   </head>
   <body>
@@ -81,6 +100,8 @@ const year = new Date().getFullYear();
       </div>
       <div class="container legal muted">© {year} {SITE.name} · {SITE.domain}</div>
     </footer>
+
+    {picker && <StylePicker />}
 
     <script>
       const btn = document.querySelector('.menu-btn');
