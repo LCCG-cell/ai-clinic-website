@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PostCard from '../components/PostCard.astro';
+import { SERVICES, INDUSTRIES } from '../data/services';
+import { getPosts } from '../lib/blog';
+import { SITE } from '../site.config';
+
+const latest = (await getPosts()).slice(0, 3);
+const core = SERVICES.filter((s) => s.core);
+
+const steps = [
+  { n: '01', t: 'Consultation', d: 'We learn how your business runs and where time and money are being lost.' },
+  { n: '02', t: 'Scope & quote', d: 'A clear plan with a fixed price and the result you can expect.' },
+  { n: '03', t: 'Build & test', d: 'We build it, test it with your team and refine it until it fits.' },
+  { n: '04', t: 'Support', d: 'We host, monitor and improve it, and we’re a phone call away.' },
+];
+---
+<Base>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">AI development · Christchurch, NZ</span>
+        <h1>Custom AI, built <span class="grad-text">around your business</span></h1>
+        <p class="lead">We design and build bespoke automations, dashboards and apps that save your team time and give you clearer decisions. Backed by decades of IT experience.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/contact/">{SITE.cta} →</a>
+          <a class="btn btn-ghost" href="/services/">What we build</a>
+        </div>
+        <ul class="trust">
+          <li>Decades of IT experience</li>
+          <li>Bespoke, not off-the-shelf</li>
+          <li>Secure & Privacy Act-aware</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="dash">
+          <div class="dash-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>Operations dashboard</b></div>
+          <div class="kpis">
+            <div><small>Jobs this week</small><b>128</b><em>▲ 12%</em></div>
+            <div><small>Quotes sent</small><b>46</b><em>▲ 8%</em></div>
+            <div><small>Hours saved</small><b>31</b><em>by automation</em></div>
+          </div>
+          <svg class="chart" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="0,62 40,55 80,58 120,40 160,44 200,28 240,30 300,12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <div class="feed">
+            <span>✓ 14 invoices matched and filed</span>
+            <span>✓ 3 urgent emails flagged for review</span>
+            <span class="ai">AI summary: Revenue is up on last week, led by maintenance jobs.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">What we build</span>
+        <h2>AI that does real work in your business</h2>
+      </div>
+      <div class="grid grid-3">
+        {core.map((s) => (
+          <a class="card service" href={`/services/#${s.slug}`}>
+            <Icon d={s.icon} />
+            <h3>{s.title}</h3>
+            <p class="muted">{s.summary}</p>
+            <span class="more">Learn more →</span>
+          </a>
+        ))}
+      </div>
+      <p class="also muted">Also: AI assistants, systems integration, and ongoing hosting & support. <a href="/services/">See all services</a></p>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">How it works</span>
+        <h2>From first conversation to working solution</h2>
+      </div>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li class="card"><span class="num grad-text">{s.n}</span><h3>{s.t}</h3><p class="muted">{s.d}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container why">
+      <div>
+        <span class="eyebrow">Why AI Clinic</span>
+        <h2>Built by people who already know IT</h2>
+        <p class="lead">AI Clinic is the AI division of {SITE.parent.name}. We’ve spent decades running networks, security and systems for Kiwi businesses, so what we build fits safely into your existing setup.</p>
+        <ul class="chips" aria-label="Industries we work with">
+          {INDUSTRIES.map((i) => <li>{i}</li>)}
+        </ul>
+      </div>
+      <ul class="checks">
+        <li><b>Bespoke.</b> Built for how you work, not adapted from a template.</li>
+        <li><b>Secure by design.</b> The same security standards we use for managed IT.</li>
+        <li><b>Fixed, clear pricing.</b> You know the cost and the result before we start.</li>
+        <li><b>Local and accountable.</b> Real people in Christchurch who support what they build.</li>
+      </ul>
+    </div>
+  </section>
+
+  {latest.length > 0 && (
+    <section class="section alt">
+      <div class="container">
+        <div class="head-row">
+          <div class="section-head">
+            <span class="eyebrow">Blog</span>
+            <h2>Latest insights</h2>
+          </div>
+          <a class="btn btn-ghost" href="/blog/">All articles →</a>
+        </div>
+        <div class="grid grid-3">{latest.map((p) => <PostCard post={p} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Have a process that should be easier?</h2>
+          <p>Book a consultation and we’ll show you what AI can do for it.</p>
+        </div>
+        <a class="btn" href="/contact/">{SITE.cta} →</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { background: var(--hero-glow); padding: clamp(48px, 8vw, 100px) 0 clamp(56px, 8vw, 96px); overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
+  .trust { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 0.92rem; }
+  .trust li::before { content: '✓ '; color: var(--brand); font-weight: 700; }
+
+  .dash { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); display: grid; gap: 16px; }
+  .dash-head { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+  .dash-head b { margin-left: 8px; color: var(--ink); font-weight: 650; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .kpis div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: grid; }
+  .kpis small { color: var(--muted); font-size: 0.74rem; }
+  .kpis b { font-family: var(--display); font-size: 1.5rem; }
+  .kpis em { font-style: normal; font-size: 0.74rem; color: var(--brand); font-weight: 600; }
+  .chart { width: 100%; height: 80px; color: var(--brand); }
+  .feed { display: grid; gap: 6px; font-size: 0.88rem; color: var(--ink-2); }
+  .feed .ai { margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--charcoal); color: #fff; }
+  @media (max-width: 420px) { .kpis b { font-size: 1.2rem; } }
+
+  .service { text-decoration: none; color: inherit; transition: transform .15s ease, border-color .15s ease; display: flex; flex-direction: column; }
+  .service:hover { transform: translateY(-3px); border-color: var(--brand); }
+  .more { margin-top: auto; color: var(--brand); font-weight: 600; font-size: 0.95rem; }
+  .also { margin: 28px 0 0; }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+  .num { font-family: var(--display); font-weight: 800; font-size: 2rem; display: block; margin-bottom: 8px; }
+
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 900px) { .why { grid-template-columns: 1fr; gap: 24px; } }
+  .chips { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { font-size: 0.82rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
+  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .checks li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 16px 50px; position: relative; color: var(--ink-2); }
+  .checks li::before { content: '✓'; position: absolute; left: 16px; top: 15px; width: 22px; height: 22px; border-radius: 50%; background: var(--grad); color: #fff; font-size: .8rem; display: grid; place-items: center; font-weight: 800; }
+  .checks b { color: var(--ink); }
+
+  .head-row { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 44px; }
+  .head-row .section-head { margin-bottom: 0; }
+</style>

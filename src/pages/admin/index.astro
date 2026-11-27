@@ -1,0 +1,18 @@
+---
+// Blog editor (Sveltia CMS). Settings live in public/cms-config.yml.
+// This is an Astro page (not a file in public/) so /admin/ works with `npm run dev` too.
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>AI Clinic — Blog Editor</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link href="/cms-config.yml" type="application/yaml" rel="cms-config-url" />
+  </head>
+  <body>
+    <script is:inline src="https://unpkg.com/@sveltia/cms@0.263.0/dist/sveltia-cms.js"></script>
+  </body>
+</html>

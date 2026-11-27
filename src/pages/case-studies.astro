@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import { CASE_STUDIES } from '../data/case-studies';
+import { SERVICES } from '../data/services';
+
+const serviceName = (slug: string) => SERVICES.find((s) => s.slug === slug)?.title ?? slug;
+const anyExamples = CASE_STUDIES.some((c) => c.example);
+const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
+---
+<Base title="Case Studies" description="How AI Clinic designs and builds custom AI automations, dashboards, apps and assistants for New Zealand businesses.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Case studies</span>
+      <h1>Real problems, <span class="grad-text">practical AI solutions</span></h1>
+      <p class="lead">A look at the kinds of projects we build: what the business was struggling with, what we built, and what changed.</p>
+      {anyExamples && (
+        <p class="note">These are illustrative examples based on common projects. Client names and figures are not from real engagements.</p>
+      )}
+      <div class="filters" role="group" aria-label="Filter by industry">
+        <button class="chip active" data-filter="all" aria-pressed="true">All</button>
+        {industries.map((i) => <button class="chip" data-filter={i} aria-pressed="false">{i}</button>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 24px">
+    <div class="container list">
+      {CASE_STUDIES.map((c) => (
+        <article id={c.slug} class="card study" data-industry={c.industry}>
+          <header>
+            <div class="meta">
+              <span>{c.client}</span>·<span>{c.location}</span>·<span>{c.size}</span>
+            </div>
+            <h2>{c.title}</h2>
+            <p class="lead">{c.summary}</p>
+          </header>
+
+          <div class="results">
+            {c.results.map((r) => (
+              <div class="result"><b class="grad-text">{r.value}</b><small>{r.label}</small></div>
+            ))}
+          </div>
+
+          <div class="body">
+            <div><h3>The challenge</h3><p>{c.challenge}</p></div>
+            <div><h3>What we built</h3><p>{c.solution}</p></div>
+          </div>
+
+          <footer>
+            <div class="tags">
+              {c.services.map((s) => <a class="tag" href={`/services/#${s}`}>{serviceName(s)}</a>)}
+            </div>
+            <span class="tools muted">Built with: {c.tools.join(', ')}</span>
+          </footer>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Have a problem like these?</h2>
+          <p>Tell us what’s slowing your team down. We’ll show you what AI can do about it.</p>
+        </div>
+        <a class="btn" href="/contact/">Book a consultation →</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const studies = document.querySelectorAll<HTMLElement>('.study');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter;
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      studies.forEach((s) => (s.hidden = f !== 'all' && s.dataset.industry !== f));
+    }),
+  );
+</script>
+
+<style>
+  .note { font-size: 0.88rem; color: var(--muted); margin-top: 8px; max-width: 60ch; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .chip {
+    font: inherit; font-size: 0.88rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  }
+  .chip:hover { border-color: var(--brand); color: var(--brand); }
+  .chip.active { background: var(--brand); border-color: var(--brand); color: var(--brand-ink, #fff); }
+
+  .list { display: grid; gap: 26px; }
+  .study { display: grid; gap: 26px; scroll-margin-top: 90px; padding: clamp(24px, 4vw, 40px); }
+  .study[hidden] { display: none; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+  .study h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
+  .study .lead { font-size: 1.05rem; margin: 0; max-width: 70ch; }
+
+  .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .results { grid-template-columns: 1fr; } }
+  .result { background: var(--surface-2); border-radius: 12px; padding: 16px 18px; display: grid; gap: 2px; }
+  .result b { font-family: var(--display); font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+  .result small { color: var(--ink-2); font-size: 0.9rem; }
+
+  .body { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 800px) { .body { grid-template-columns: 1fr; gap: 8px; } }
+  .body h3 { font-size: 1.05rem; }
+  .body p { color: var(--ink-2); margin: 0; }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; border-top: 1px solid var(--line); padding-top: 18px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tools { font-size: 0.88rem; }
+</style>

@@ -1,0 +1,137 @@
+# AI Clinic website: handover and rollback
+
+**Revision:** `v1.0` (Git tag) · **Date:** 27 November 2026 · **Branch:** `main`
+**Status:** Built and tested locally. **Not yet deployed** to Cloudflare or pushed to GitHub.
+
+This document describes the site as saved in revision `v1.0`, and how to return to this exact version if later changes need to be undone.
+
+---
+
+## 1. What this revision contains
+
+| Area | State in v1.0 |
+|---|---|
+| **Pages** | Home, Services, Case Studies, About, Contact, Blog (list, posts, tag pages), 404 page, `/admin/` blog editor |
+| **Branding** | AI Clinic "by Computer Clinic", red theme, tagline *"Custom AI, built for your business"* |
+| **Services** | 6 services in `src/data/services.ts` (Custom Automations, Dashboards & Reporting, Custom AI Apps, AI Assistants & Agents, Systems Integration, Security, Hosting & Support) |
+| **Case Studies** | 5 **illustrative** examples in `src/data/case-studies.ts` (all `example: true`). There's no badge on each card, but one note under the page heading says they aren't real clients. Replace them with real projects before or soon after launch. |
+| **Blog** | 3 starter posts in `src/content/blog/`. There's no RSS feed; it was removed on purpose. |
+| **Contact page** | Enquiry form, phone 03 390 9192, a **Book an appointment** button linking to https://www.computerclinic.nz/book-appointment, and the address |
+| **Contact form** | Cloudflare Pages Function `functions/api/contact.js`, which sends email via Resend |
+| **Blog editor** | Sveltia CMS at `/admin/`, set up in `public/cms-config.yml` |
+| **SEO** | Sitemap, page titles and descriptions, social share tags, article data for Google |
+
+### Key files
+
+| To change… | Edit |
+|---|---|
+| Phone, email, address, booking link, menu | `src/site.config.ts` |
+| Services | `src/data/services.ts` |
+| Case studies | `src/data/case-studies.ts` |
+| Page content | `src/pages/*.astro` |
+| Colours and fonts | `src/styles/global.css` |
+| Blog posts | `src/content/blog/*.md` |
+| Blog editor settings | `public/cms-config.yml` |
+| Contact form email logic | `functions/api/contact.js` |
+
+### Not saved in the revision (by design)
+
+These are excluded by `.gitignore`, so a rollback won't restore them:
+
+- `node_modules/`: run `npm install` to recreate it.
+- `dist/` and `.astro/`: build output, recreated by `npm run build`.
+- `.dev.vars`: local-only settings for the contact form (e.g. `EMAIL_MODE=log`). Keep your own copy. It may hold secrets and must never go into Git.
+- `.claude/`: Claude Code preview settings.
+
+---
+
+## 2. Outstanding before go-live
+
+- [ ] Create the GitHub repo and push (`git remote add origin …`, then `git push -u origin main --tags`).
+- [ ] Create the Cloudflare Pages project and connect `aiclinic.nz` (see README, "One-time setup").
+- [ ] Set `repo:` in `public/cms-config.yml` to the real GitHub repo.
+- [ ] Set up Resend and add `RESEND_API_KEY`, `CONTACT_FROM` (and optionally `CONTACT_TO`) in Cloudflare.
+- [ ] Replace the example case studies with real ones (client permission), then set `example: false`.
+- [ ] Review the three starter blog posts.
+- [ ] Swap `public/og-default.svg` for a 1200×630 PNG share image.
+
+---
+
+## 3. How to roll back to this revision
+
+Open PowerShell in the `aiclinic-site` folder first:
+
+```powershell
+cd "$env:OneDrive\Documents\AI Clinic Website\aiclinic-site"
+```
+
+### See what's changed since v1.0
+
+```powershell
+git status
+git log --oneline v1.0..HEAD
+git diff v1.0 --stat
+```
+
+### Option A: Undo uncommitted edits only (back to the last save)
+
+```powershell
+git restore .
+git clean -n
+```
+
+`git clean -n` lists new files that would be deleted. If the list looks right, run `git clean -f` to remove them.
+
+### Option B: Restore one file to how it was in v1.0
+
+```powershell
+git restore --source v1.0 -- src/pages/contact.astro
+```
+
+### Option C: Roll the whole site back to v1.0, keeping history (recommended)
+
+This creates a new save that puts every file back to v1.0. Later work stays in the history, so the rollback can itself be undone.
+
+```powershell
+git restore --source v1.0 --staged --worktree -- .
+git commit -m "Roll back to v1.0"
+```
+
+### Option D: Look at v1.0 without changing anything
+
+```powershell
+git switch --detach v1.0
+```
+
+Return to the latest version with `git switch main`.
+
+### After any rollback
+
+```powershell
+npm install
+npm run dev
+```
+
+Check http://localhost:4321. Once the site is on GitHub, push the rollback with `git push`. Cloudflare redeploys automatically in about a minute.
+
+### Rolling back the live site (once deployed)
+
+In Cloudflare go to **Workers & Pages → aiclinic-site → Deployments**. Find an earlier deployment, then choose **⋯ → Rollback to this deployment**. This is instant and doesn't change the code in Git, so also do Option C if the rollback should stick.
+
+---
+
+## 4. Saving future revisions
+
+```powershell
+git add -A
+git commit -m "Describe the change"
+git tag v1.1
+```
+
+Add a short entry to the log below for each tagged revision.
+
+## Revision log
+
+| Tag | Date | Summary |
+|---|---|---|
+| `v1.0` | 2026-11-27 | First complete site: all pages, blog and editor, contact form and booking link, example case studies, RSS removed. |

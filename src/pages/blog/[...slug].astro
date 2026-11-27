@@ -1,0 +1,99 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, formatDate, readingTime, tagSlug, type Post } from '../../lib/blog';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, related: posts.filter((p) => p.id !== post.id && p.data.tags.some((t) => post.data.tags.includes(t))).slice(0, 3) },
+  }));
+}
+
+const { post, related } = Astro.props as { post: Post; related: Post[] };
+const { Content } = await render(post);
+const { title, description, date, author, tags, image, imageAlt } = post.data;
+const url = new URL(`/blog/${post.id}/`, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  author: { '@type': 'Person', name: author },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  mainEntityOfPage: url,
+  ...(image && { image: new URL(image, Astro.site).href }),
+};
+---
+<Base title={title} description={description} image={image} type="article">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+  <article>
+    <header class="page-hero">
+      <div class="container narrow">
+        <a href="/blog/" class="back">← All articles</a>
+        <h1>{title}</h1>
+        <p class="lead">{description}</p>
+        <p class="meta">
+          <span>{author}</span> · <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(post.body)} min read
+        </p>
+        <div class="tags">{tags.map((t) => <a class="tag" href={`/blog/tag/${tagSlug(t)}/`}>{t}</a>)}</div>
+      </div>
+    </header>
+    {image && <div class="container narrow"><img class="cover" src={image} alt={imageAlt ?? ''} /></div>}
+    <div class="container narrow prose"><Content /></div>
+    <div class="container narrow share">
+      <span class="muted">Share:</span>
+      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener">LinkedIn</a>
+      <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener">Facebook</a>
+      <a href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`}>Email</a>
+    </div>
+  </article>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <div><h2>Want this working in your business?</h2><p>Book a consultation with the AI Clinic team.</p></div>
+        <a class="btn" href="/contact/">Book a consultation →</a>
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section alt">
+      <div class="container">
+        <h2>Keep reading</h2>
+        <div class="grid grid-3">{related.map((p) => <PostCard post={p} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .narrow { max-width: 760px; }
+  .back { text-decoration: none; font-weight: 600; font-size: 0.92rem; display: inline-block; margin-bottom: 18px; }
+  h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
+  .meta { color: var(--muted); font-size: 0.95rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cover { border-radius: var(--radius); margin-bottom: 36px; width: 100%; }
+  .share { display: flex; gap: 16px; align-items: center; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 40px; }
+  .share a { font-weight: 600; text-decoration: none; }
+
+  .prose { font-size: 1.08rem; color: var(--ink-2); }
+  .prose :global(h2) { font-size: 1.7rem; margin-top: 1.8em; color: var(--ink); }
+  .prose :global(h3) { font-size: 1.3rem; margin-top: 1.5em; color: var(--ink); }
+  .prose :global(strong) { color: var(--ink); }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; margin: 0 0 1.2em; }
+  .prose :global(li) { margin-bottom: 0.4em; }
+  .prose :global(img) { border-radius: 12px; margin: 1.5em 0; }
+  .prose :global(blockquote) { margin: 1.5em 0; padding: 4px 22px; border-left: 4px solid var(--brand); background: var(--surface-2); border-radius: 0 12px 12px 0; }
+  .prose :global(code) { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
+  .prose :global(pre) { background: #0b1324; color: #eef1f8; padding: 18px; border-radius: 12px; overflow-x: auto; }
+  .prose :global(pre code) { background: none; padding: 0; }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { border: 1px solid var(--line); padding: 10px 12px; text-align: left; }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
+</style>

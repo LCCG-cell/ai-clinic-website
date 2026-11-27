@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+
+const values = [
+  { t: 'Experience', d: 'Decades of hands-on IT work for New Zealand businesses of every size.' },
+  { t: 'Security', d: 'Your data is protected with the standards we apply to managed IT every day.' },
+  { t: 'Clarity', d: 'Plain English, fixed quotes and results you can measure.' },
+  { t: 'Partnership', d: 'We support what we build, for as long as you use it.' },
+];
+---
+<Base title="About" description="AI Clinic is the AI development division of Computer Clinic, Christchurch, bringing decades of IT experience to custom AI solutions for NZ businesses.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">About us</span>
+      <h1>Decades of IT. <span class="grad-text">Now building AI.</span></h1>
+      <p class="lead">AI Clinic is the AI development division of <a href={SITE.parent.url}>{SITE.parent.name}</a>, a Christchurch IT provider trusted by Kiwi businesses for decades.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 24px">
+    <div class="container grid grid-2">
+      <div class="card">
+        <h3>Our mission</h3>
+        <p class="lead mission">To give every New Zealand business access to AI built around how it actually works: secure, practical and measurable.</p>
+      </div>
+      <div class="card">
+        <h3>Why we started</h3>
+        <p class="muted">Our IT clients kept asking how AI could help them. Generic tools rarely fit their processes, and most AI vendors don’t understand the systems underneath. We do, so we started building custom solutions ourselves.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <div class="section-head center"><span class="eyebrow">What we stand for</span><h2>How we work</h2></div>
+      <div class="values">
+        {values.map((v) => <div class="card"><h3>{v.t}</h3><p class="muted">{v.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <div><h2>Let’s talk about your business</h2><p>{SITE.address} · {SITE.phone}</p></div>
+        <a class="btn" href="/contact/">{SITE.cta} →</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .mission { font-size: 1.15rem; margin: 0; }
+  .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+  .values h3 { color: var(--brand); }
+</style>

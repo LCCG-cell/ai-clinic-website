@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, tagSlug } from '../../lib/blog';
+
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+const [featured, ...rest] = posts;
+---
+<Base title="Blog" description="Weekly, practical AI tips and news for New Zealand businesses from the AI Clinic team.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">The AI Clinic blog</span>
+      <h1>Practical AI, <span class="grad-text">every week</span></h1>
+      <p class="lead">Plain-English tips, tool reviews and news to help Kiwi businesses get more out of AI.</p>
+      {tags.length > 0 && <div class="tags">{tags.map((t) => <a class="tag" href={`/blog/tag/${tagSlug(t)}/`}>{t}</a>)}</div>}
+    </div>
+  </section>
+  <section class="section" style="padding-top: 24px">
+    <div class="container">
+      {posts.length === 0 && <p class="muted">No posts yet — check back soon!</p>}
+      {featured && <div class="featured"><PostCard post={featured} /></div>}
+      <div class="grid grid-3">{rest.map((p) => <PostCard post={p} />)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .featured { margin-bottom: 22px; }
+  @media (min-width: 860px) {
+    .featured :global(.post-card) { flex-direction: row; }
+    .featured :global(.media) { flex: 1.2; aspect-ratio: auto; min-height: 320px; }
+    .featured :global(.body) { flex: 1; padding: 36px; justify-content: center; }
+    .featured :global(h3) { font-size: 1.8rem; }
+  }
+</style>

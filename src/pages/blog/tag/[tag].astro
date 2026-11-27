@@ -1,0 +1,27 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { getPosts, tagSlug } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag: tagSlug(tag) },
+    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+const { tag, posts } = Astro.props;
+---
+<Base title={`${tag} articles`} description={`AI Clinic articles about ${tag}.`}>
+  <section class="page-hero">
+    <div class="container">
+      <a href="/blog/" style="text-decoration:none;font-weight:600">← All articles</a>
+      <h1 style="margin-top:16px">Tagged: <span class="grad-text">{tag}</span></h1>
+      <p class="lead">{posts.length} article{posts.length === 1 ? '' : 's'}</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top: 24px">
+    <div class="container grid grid-3">{posts.map((p) => <PostCard post={p} />)}</div>
+  </section>
+</Base>

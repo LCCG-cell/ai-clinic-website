@@ -1,0 +1,17 @@
+---
+// AI Clinic mark: the Computer Clinic red cross, with a circuit node for "AI".
+const { size = 34 } = Astro.props;
+---
+<span class="logo">
+  <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M23 4h18v19h19v18H41v19H23V41H4V23h19z" fill="#c8202b"/>
+    <circle cx="32" cy="32" r="6.5" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <path d="M32 14v11.5M32 38.5V50M14 32h11.5M38.5 32H50" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
+  <span class="word">AI&nbsp;CLINIC<small>by Computer Clinic</small></span>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; }
+  .word { display: grid; font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1; letter-spacing: 0.01em; color: var(--ink); }
+  .word small { font-family: var(--font); font-weight: 500; font-size: 0.68rem; letter-spacing: 0.04em; color: var(--muted); margin-top: 4px; }
+</style>
