@@ -60,6 +60,26 @@ const deco = `<span class="rw-tb-btns" aria-hidden="true">
       </div>
     </section>
 
+    {posts.length > 0 && (
+      <section class="rw-window" aria-labelledby={id('blog')}>
+        <div class="rw-titlebar"><span class="rw-title"><Fragment set:html={icon('blog', 16)} />Blog - Latest insights</span><Fragment set:html={deco} /></div>
+        <div class="rw-body">
+          <h2 id={id('blog')} class="rw-h">Latest insights</h2>
+          <ul class="rw-files">
+            {posts.map((p: any) => (
+              <li>
+                <a href={`/blog/${p.id}/`}>
+                  <Fragment set:html={icon('doc', 32)} />
+                  <span><b>{p.data.title}</b><small>{formatDate(p.data.date)} · {p.data.description}</small></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="rw-wstatus"><span>{posts.length} recent posts</span><a href="/blog/">All articles</a></div>
+      </section>
+    )}
+
     <section class="rw-window" aria-labelledby={id('svc')}>
       <div class="rw-titlebar"><span class="rw-title"><Fragment set:html={icon('folder', 16)} />Services</span><Fragment set:html={deco} /></div>
       <div class="rw-toolbar"><span>Address</span><span class="rw-address">C:\AI Clinic\Services</span></div>
@@ -112,26 +132,6 @@ const deco = `<span class="rw-tb-btns" aria-hidden="true">
         </div>
       </div>
     </section>
-
-    {posts.length > 0 && (
-      <section class="rw-window" aria-labelledby={id('blog')}>
-        <div class="rw-titlebar"><span class="rw-title"><Fragment set:html={icon('blog', 16)} />Blog - Latest insights</span><Fragment set:html={deco} /></div>
-        <div class="rw-body">
-          <h2 id={id('blog')} class="rw-h">Latest insights</h2>
-          <ul class="rw-files">
-            {posts.map((p: any) => (
-              <li>
-                <a href={`/blog/${p.id}/`}>
-                  <Fragment set:html={icon('doc', 32)} />
-                  <span><b>{p.data.title}</b><small>{formatDate(p.data.date)} · {p.data.description}</small></span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div class="rw-wstatus"><span>{posts.length} recent posts</span><a href="/blog/">All articles</a></div>
-      </section>
-    )}
 
     <section class="rw-window rw-w-dialog" aria-labelledby={id('cta')}>
       <div class="rw-titlebar"><span class="rw-title">{SITE.cta}</span><Fragment set:html={deco} /></div>

@@ -51,6 +51,21 @@ const steps = [
     </div>
   </section>
 
+  {latest.length > 0 && (
+    <section class="section alt">
+      <div class="container">
+        <div class="head-row">
+          <div class="section-head">
+            <span class="eyebrow">Blog</span>
+            <h2>Latest insights</h2>
+          </div>
+          <a class="btn btn-ghost" href="/blog/">All articles →</a>
+        </div>
+        <div class="grid grid-3">{latest.map((p) => <PostCard post={p} />)}</div>
+      </div>
+    </section>
+  )}
+
   <section class="section">
     <div class="container">
       <div class="section-head">
@@ -103,21 +118,6 @@ const steps = [
       </ul>
     </div>
   </section>
-
-  {latest.length > 0 && (
-    <section class="section alt">
-      <div class="container">
-        <div class="head-row">
-          <div class="section-head">
-            <span class="eyebrow">Blog</span>
-            <h2>Latest insights</h2>
-          </div>
-          <a class="btn btn-ghost" href="/blog/">All articles →</a>
-        </div>
-        <div class="grid grid-3">{latest.map((p) => <PostCard post={p} />)}</div>
-      </div>
-    </section>
-  )}
 
   <section class="section">
     <div class="container">
