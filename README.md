@@ -54,13 +54,16 @@ To have future-dated posts go live by themselves, make the site rebuild daily. I
 3. **Add your domain.** Go to **Custom domains → Set up a domain** and enter `aiclinic.nz` (and `www.aiclinic.nz`). If the domain's DNS is already on Cloudflare, this is automatic.
 4. **Set up the blog editor.** Edit `public/cms-config.yml` and set `repo:` to your GitHub repo, e.g. `computerclinic/aiclinic-site`. To sign in, create a GitHub **fine-grained token** under GitHub → Settings → Developer settings. Limit it to this one repo, with *Contents: Read and write*.
    *Optional:* for a one-click "Sign in with GitHub" button instead of a token, deploy [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) as a free Cloudflare Worker. Then add `base_url: https://<your-worker>.workers.dev` under `backend:`.
-5. **Set up the contact form.** It emails enquiries using [Resend](https://resend.com), which has a free tier.
-   - Create a Resend account and verify the `aiclinic.nz` domain.
-   - In Cloudflare go to **Pages → Settings → Variables and Secrets** and add:
-     - `RESEND_API_KEY` (secret)
-     - `CONTACT_FROM`, e.g. `AI Clinic <hello@aiclinic.nz>`
-     - `CONTACT_TO` (optional). Defaults to `hello@computerclinic.nz`. Change it here when the address changes.
-   - Redeploy. Each enquiry sends two emails: one to `CONTACT_TO`, and a confirmation to the customer.
+5. **Set up the contact form.** It sends email through **your own mail server (SMTP)**, or through [Resend](https://resend.com) if no SMTP server is set. In Cloudflare go to **Pages → Settings → Variables and Secrets** and add:
+   - **SMTP (used whenever `SMTP_HOST` is set)**
+     - `SMTP_HOST`, e.g. `mail.example.com`
+     - `SMTP_PORT`: `587` (STARTTLS, the default) or `465` (SSL/TLS). Port 25 doesn't work because Cloudflare blocks it.
+     - `SMTP_USER`: the login, usually the full email address
+     - `SMTP_PASS` (**secret**): the password or app password
+     - `CONTACT_FROM` (optional), e.g. `AI Clinic <noreply@aiclinic.nz>`. Defaults to `SMTP_USER`. Many servers only allow sending as the logged-in mailbox.
+   - **Or Resend:** verify `aiclinic.nz` in Resend, then add `RESEND_API_KEY` (secret) and `CONTACT_FROM`.
+   - `CONTACT_TO` (optional). Defaults to `hello@computerclinic.nz`.
+   - Redeploy. Each enquiry sends two emails: one to `CONTACT_TO` (Reply goes to the customer), and a confirmation to the customer. Send failures appear in **Deployments → latest → Functions → Real-time logs**.
 
 ## 🤖 AI terminal (Console design)
 
