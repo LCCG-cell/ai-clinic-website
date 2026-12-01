@@ -17,7 +17,9 @@
       // Only access-token sign-in is set up, so hide the "Sign In with GitHub" (OAuth) button.
       new MutationObserver(() => {
         for (const b of document.querySelectorAll('button')) {
-          if (!b.hidden && /^\s*Sign In with GitHub\s*$/i.test(b.textContent || '')) b.hidden = true;
+          // Sveltia wraps "GitHub" in invisible direction marks (U+2066–U+2069), so strip them first.
+          const text = (b.textContent || '').replace(/[⁦-⁩‎‏]/g, '').trim();
+          if (!b.hidden && /^Sign In with GitHub$/i.test(text)) b.hidden = true;
         }
       }).observe(document.documentElement, { childList: true, subtree: true });
     </script>
