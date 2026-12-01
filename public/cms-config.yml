@@ -6,6 +6,7 @@ backend:
   repo: LCCG-cell/ai-clinic-website
   branch: main
 
+app_title: AI Clinic
 site_url: https://aiclinic.nz
 display_url: https://aiclinic.nz
 logo_url: /favicon.svg

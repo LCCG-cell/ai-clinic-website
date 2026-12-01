@@ -13,6 +13,15 @@
     <link href="/cms-config.yml" type="application/yaml" rel="cms-config-url" />
   </head>
   <body>
+    <script is:inline>
+      // Only access-token sign-in is set up, so hide the "Sign In with GitHub" (OAuth) button.
+      new MutationObserver(() => {
+        for (const b of document.querySelectorAll('button')) {
+          if (!b.hidden && /^\s*Sign In with GitHub\s*$/i.test(b.textContent || '')) b.hidden = true;
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    </script>
+    <style is:inline>button[hidden] { display: none !important; }</style>
     <script is:inline src="https://unpkg.com/@sveltia/cms@0.263.0/dist/sveltia-cms.js"></script>
   </body>
 </html>
