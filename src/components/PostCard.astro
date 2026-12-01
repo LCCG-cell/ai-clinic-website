@@ -1,11 +1,23 @@
 ---
 import { formatDate, readingTime } from '../lib/blog';
+import { CARD_VIDEOS } from '../data/card-videos';
 const { post } = Astro.props;
 const { title, description, date, tags, image, imageAlt } = post.data;
+// Each post starts on a different clip (stable, based on the post id)
+const start = [...String(post.id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % Math.max(CARD_VIDEOS.length, 1);
 ---
 <article class="post-card">
   <a href={`/blog/${post.id}/`} class="media" tabindex="-1" aria-hidden="true">
-    {image ? <img src={image} alt={imageAlt ?? ''} loading="lazy" /> : <div class="ph"><span>{tags[0] ?? 'AI'}</span></div>}
+    {image ? (
+      <img src={image} alt={imageAlt ?? ''} loading="lazy" />
+    ) : (
+      <div class="ph">
+        {CARD_VIDEOS.length > 0 && (
+          <video class="ph-vid" muted playsinline preload="none" data-clips={JSON.stringify(CARD_VIDEOS)} data-start={start}></video>
+        )}
+        <span>{tags[0] ?? 'AI'}</span>
+      </div>
+    )}
   </a>
   <div class="body">
     <p class="meta"><time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(post.body)} min read</p>
@@ -23,8 +35,18 @@ const { title, description, date, tags, image, imageAlt } = post.data;
   .post-card:hover { transform: translateY(-3px); }
   .media { aspect-ratio: 16 / 9; display: block; background: var(--surface-2); text-decoration: none; }
   .media img { width: 100%; height: 100%; object-fit: cover; }
-  .ph { width: 100%; height: 100%; background: var(--grad); display: grid; place-items: center; opacity: .9; }
+  .ph { width: 100%; height: 100%; background: var(--grad); display: grid; place-items: center; opacity: .9; position: relative; overflow: hidden; }
   .ph span { color: var(--btn-ink); font-family: var(--display); font-weight: 800; text-transform: var(--h-transform); font-size: 1.4rem; opacity: .9; }
+
+  /* Cycling demo video (fades in once it starts playing; the tag becomes a small label) */
+  .ph-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease; background: #f5f5f5; }
+  .ph.playing { opacity: 1; }
+  .ph.playing .ph-vid { opacity: 1; }
+  .ph.playing span {
+    position: absolute; left: 12px; bottom: 12px; z-index: 1; padding: 4px 10px; font-size: 0.8rem; opacity: 1;
+    background: #c8202b; color: #fff; border-radius: var(--pill, 999px); box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  }
+
   .body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
   .meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
   h3 a { color: var(--ink); text-decoration: none; }
@@ -32,3 +54,46 @@ const { title, description, date, tags, image, imageAlt } = post.data;
   .desc { color: var(--ink-2); font-size: 0.97rem; flex: 1; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 </style>
+
+<script>
+  // Cycle the demo clips on post cards that have no cover image.
+  // Clips load and play only while the card is on screen; with "reduce motion" on, the plain pane stays.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll<HTMLVideoElement>('.ph-vid');
+
+  const clipsOf = (v: HTMLVideoElement): string[] => JSON.parse(v.dataset.clips || '[]');
+  const show = (v: HTMLVideoElement, i: number) => {
+    const clips = clipsOf(v);
+    if (!clips.length) return;
+    v.dataset.i = String(i % clips.length);
+    v.src = clips[i % clips.length];
+  };
+
+  if (!reduce && 'IntersectionObserver' in window && vids.length) {
+    vids.forEach((v) => {
+      v.addEventListener('playing', () => v.parentElement?.classList.add('playing'));
+      v.addEventListener('ended', () => {
+        show(v, Number(v.dataset.i) + 1);
+        v.play().catch(() => {});
+      });
+      v.addEventListener('error', () => v.parentElement?.classList.remove('playing'));
+    });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          // offsetParent is null when the card is in a hidden theme, so those never load
+          if (e.isIntersecting && v.offsetParent !== null) {
+            if (!v.getAttribute('src')) show(v, Number(v.dataset.start || 0));
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      },
+      { threshold: 0.3 },
+    );
+    vids.forEach((v) => io.observe(v));
+  }
+</script>
