@@ -2,6 +2,7 @@
 // v1 home page, restored as the Classic design.
 import Icon from '../../components/Icon.astro';
 import PostCard from '../../components/PostCard.astro';
+import HeroDemo from '../../components/HeroDemo.astro';
 import { SERVICES, INDUSTRIES } from '../../data/services';
 import { SITE } from '../../site.config';
 
@@ -32,21 +33,8 @@ const steps = [
           <li>Secure & Privacy Act-aware</li>
         </ul>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="dash">
-          <div class="dash-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>Operations dashboard</b></div>
-          <div class="kpis">
-            <div><small>Jobs this week</small><b>128</b><em>▲ 12%</em></div>
-            <div><small>Quotes sent</small><b>46</b><em>▲ 8%</em></div>
-            <div><small>Hours saved</small><b>31</b><em>by automation</em></div>
-          </div>
-          <svg class="chart" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline points="0,62 40,55 80,58 120,40 160,44 200,28 240,30 300,12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
-          <div class="feed">
-            <span>✓ 14 invoices matched and filed</span>
-            <span>✓ 3 urgent emails flagged for review</span>
-            <span class="ai">AI summary: Revenue is up on last week, led by maintenance jobs.</span>
-          </div>
-        </div>
+      <div class="hero-art">
+        <HeroDemo />
       </div>
     </div>
   </section>
@@ -140,19 +128,6 @@ const steps = [
   .trust { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 0.92rem; }
   .trust li::before { content: '✓ '; color: var(--brand); font-weight: 700; }
 
-  .dash { background: var(--surface); border: var(--border-w) solid var(--line); border-radius: calc(var(--radius) * 1.3); padding: 18px; box-shadow: var(--shadow); display: grid; gap: 16px; -webkit-backdrop-filter: var(--card-blur); backdrop-filter: var(--card-blur); }
-  .dash-head { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
-  .dash-head b { margin-left: 8px; color: var(--ink); font-weight: 650; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
-  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .kpis div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; display: grid; }
-  .kpis small { color: var(--muted); font-size: 0.74rem; }
-  .kpis b { font-family: var(--display); font-size: 1.5rem; }
-  .kpis em { font-style: normal; font-size: 0.74rem; color: var(--brand); font-weight: 600; }
-  .chart { width: 100%; height: 80px; color: var(--brand); }
-  .feed { display: grid; gap: 6px; font-size: 0.88rem; color: var(--ink-2); }
-  .feed .ai { margin-top: 4px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--charcoal); color: var(--charcoal-ink); }
-  @media (max-width: 420px) { .kpis b { font-size: 1.2rem; } }
 
   .service { text-decoration: none; color: inherit; transition: transform .15s ease, border-color .15s ease; display: flex; flex-direction: column; }
   .service:hover { transform: translateY(-3px); border-color: var(--brand); }
