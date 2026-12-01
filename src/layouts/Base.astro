@@ -1,15 +1,14 @@
 ---
 import '../styles/global.css';
 import '../designs/classic/design.css';
-import '../designs/ledger/design.css';
-import '../designs/signal/design.css';
+import '../designs/retro/retro.css';
+import '../designs/win95/design.css';
+import '../designs/winxp/design.css';
 import '../designs/console/design.css';
 import ClassicHeader from '../designs/classic/Header.astro';
 import ClassicFooter from '../designs/classic/Footer.astro';
-import LedgerHeader from '../designs/ledger/Header.astro';
-import LedgerFooter from '../designs/ledger/Footer.astro';
-import SignalHeader from '../designs/signal/Header.astro';
-import SignalFooter from '../designs/signal/Footer.astro';
+import RetroHeader from '../designs/retro/Header.astro';
+import RetroFooter from '../designs/retro/Footer.astro';
 import ConsoleHeader from '../designs/console/Header.astro';
 import ConsoleFooter from '../designs/console/Footer.astro';
 import DesignPicker from '../components/DesignPicker.astro';
@@ -74,15 +73,15 @@ const designFonts = Object.fromEntries(DESIGNS.map((d) => [d.id, fontsHref(d)]))
     <a class="skip" href="#main">Skip to content</a>
 
     {show('classic') && <div class="d d-classic"><ClassicHeader path={path} /></div>}
-    {show('ledger') && <div class="d d-ledger"><LedgerHeader path={path} /></div>}
-    {show('signal') && <div class="d d-signal"><SignalHeader path={path} /></div>}
+    {show('win95') && <div class="d d-win95"><RetroHeader theme="win95" path={path} /></div>}
+    {show('winxp') && <div class="d d-winxp"><RetroHeader theme="winxp" path={path} /></div>}
     {show('console') && <div class="d d-console"><ConsoleHeader path={path} /></div>}
 
     <main id="main"><slot /></main>
 
     {show('classic') && <div class="d d-classic"><ClassicFooter /></div>}
-    {show('ledger') && <div class="d d-ledger"><LedgerFooter /></div>}
-    {show('signal') && <div class="d d-signal"><SignalFooter /></div>}
+    {show('win95') && <div class="d d-win95"><RetroFooter /></div>}
+    {show('winxp') && <div class="d d-winxp"><RetroFooter /></div>}
     {show('console') && <div class="d d-console"><ConsoleFooter /></div>}
 
     {picker && <DesignPicker />}

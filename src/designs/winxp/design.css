@@ -1,0 +1,176 @@
+/* ─────────────────────────────────────────────────────────────
+   WINDOWS XP: blue rounded title bars, beige window faces, green Start
+   button, blue taskbar, rolling-hills desktop. Layout lives in
+   ../retro/retro.css; this file sets the look. Every selector is scoped
+   to :root[data-design='winxp']. (XP is exempt from the square-edge rule.)
+   ───────────────────────────────────────────────────────────── */
+
+:root[data-design='winxp'] {
+  --desk:
+    radial-gradient(120% 60% at 30% 100%, #4f9a2a 0 45%, transparent 46%),
+    radial-gradient(140% 70% at 85% 105%, #3d8a1f 0 48%, transparent 49%),
+    linear-gradient(180deg, #2b6fd6 0%, #5c9be8 38%, #a9cdf3 62%, #6fb23f 63%, #3f8a1f 100%);
+  --face: #ece9d8;
+  --win-body: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4f3ee;
+  --ink: #000000;
+  --ink-2: #222222;
+  --muted: #555555;
+  --line: #aca899;
+  --link: #0b4fd4;
+  --brand: #c8202b;
+  --sel-bg: #316ac5;
+  --sel-ink: #ffffff;
+  --disabled: #a1a192;
+  --progress: #2fb52f;
+  --welcome-side: linear-gradient(180deg, #7ba2e7, #5577d5);
+  --note-bg: #ffffe1;
+  --note-border: 1px solid #000;
+  --radius: 4px;
+  --radius-sm: 3px;
+  --pill: 3px;
+
+  --font: Tahoma, 'Segoe UI', Verdana, 'Open Sans', sans-serif;
+  --display: 'Trebuchet MS', 'Franklin Gothic Medium', Tahoma, 'Open Sans', sans-serif;
+  --mono: 'Lucida Console', Consolas, 'Courier New', monospace;
+  --title-font: 700 0.95rem/1.2 'Trebuchet MS', Tahoma, sans-serif;
+  --ui-size: 15px;
+  --icon-shadow: 1px 1px 2px #000;
+
+  --field-sunken: none;
+  --field-border-xp: 1px solid #7f9db9;
+  --check-border: 1px solid #1c5180;
+  --tab-shadow: none;
+  --panel-shadow: none;
+
+  --title-bg: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #0066ff 88%, #0066ff 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
+  --title-ink: #ffffff;
+
+  --btn-bg: linear-gradient(180deg, #ffffff 0%, #f3f3ef 30%, #ecebe6 80%, #d6d0c5 100%);
+  --btn-bg-active: linear-gradient(180deg, #cdcac3 0%, #e3e3db 25%, #e5e4de 75%, #f2f2f1 100%);
+  --btn-border: 1px solid #003c74;
+  --btn-shadow: none;
+  --btn-shadow-hover: inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761, inset 2px -2px #e5a01a;
+  --btn-shadow-active: none;
+  --btn-default-ring: none;
+
+  --card-bg: #ffffff;
+  --card-border: 1px solid #d0d0bf;
+  --card-shadow: none;
+  --group-border: 1px solid #d0d0bf;
+  --group-legend: #0046d5;
+
+  --tb-h: 32px;
+  --tb-bg: linear-gradient(180deg, #1f2f86 0%, #3165c4 3%, #3682e5 6%, #4490e6 10%, #3883e5 12%, #2b71e0 15%, #2663da 18%, #235bd6 20%, #2258d5 23%, #2157d6 38%, #245ddb 54%, #2562df 86%, #245fdc 89%, #2158d4 92%, #1d4ec0 95%, #1941a5 98%);
+  --tb-ink: #fff;
+  --task-ink: #fff;
+}
+:root[data-design='winxp'] body { background-attachment: fixed; }
+:root[data-design='winxp'] .btn, :root[data-design='winxp'] .tag, :root[data-design='winxp'] .chip { border-radius: 3px; }
+:root[data-design='winxp'] .btn-primary { box-shadow: inset -1px 1px #cee7ff, inset 1px 2px #98b8ea, inset -2px 2px #bcd4f6, inset 1px -1px #89ade4, inset 2px -2px #89ade4; }
+:root[data-design='winxp'] .btn-primary:hover { box-shadow: var(--btn-shadow-hover); }
+:root[data-design='winxp'] .card,
+:root[data-design='winxp'] .post-card,
+:root[data-design='winxp'] .cta-band { border-radius: 4px; }
+:root[data-design='winxp'] .form input,
+:root[data-design='winxp'] .form select,
+:root[data-design='winxp'] .form textarea { border-radius: 0; }
+:root[data-design='winxp'] .form input:focus,
+:root[data-design='winxp'] .form select:focus,
+:root[data-design='winxp'] .form textarea:focus { outline: none; border-color: #316ac5; }
+:root[data-design='winxp'] .rw-check { border-radius: 0; background-color: #fff; }
+:root[data-design='winxp'] .rw-group { border-radius: 4px; }
+
+/* ── Page window frame ────────────────────────────────────── */
+:root[data-design='winxp'] .rw-chrome { border-radius: 8px 8px 0 0; overflow: hidden; background: #0831d9; padding: 0 3px; }
+:root[data-design='winxp'] .rw-chrome .rw-titlebar { margin: 0 -3px; border-radius: 8px 8px 0 0; padding: 4px 5px 4px 8px; min-height: 30px; }
+:root[data-design='winxp'] .rw-menubar { border-bottom: 1px solid #d0d0bf; }
+:root[data-design='winxp'] main:not(:has(.rw-home)) { border: 3px solid #0831d9; border-top: 0; border-bottom: 0; }
+:root[data-design='winxp'] .rw-status { border: 3px solid #0831d9; border-top: 0; background: var(--face); }
+:root[data-design='winxp'] main:has(.rw-home) ~ .d .rw-status { border: 1px solid #0831d9; border-radius: 4px; }
+:root[data-design='winxp'] .rw-field { border: 1px solid #c2bfb1; border-radius: 0; }
+:root[data-design='winxp'] .rw-title { text-shadow: 1px 1px #0f1089; }
+
+/* Title bar buttons */
+:root[data-design='winxp'] .rw-tb-btn {
+  width: 21px; height: 21px; color: #fff; border: 1px solid #fff; border-radius: 3px;
+  background: radial-gradient(circle at 90% 90%, #0054e9 0%, #2263d5 55%, #4479e4 70%, #a3bbec 90%, #fff 100%);
+}
+:root[data-design='winxp'] .rw-tb-btn.rw-close { background: radial-gradient(circle at 90% 90%, #cc4600 0%, #dc6527 55%, #cd7546 70%, #ffccb2 90%, #fff 100%); }
+:root[data-design='winxp'] .rw-tb-btn svg { width: 10px; height: 10px; }
+:root[data-design='winxp'] a.rw-tb-btn:hover { filter: brightness(1.15); }
+
+/* ── Desktop windows ──────────────────────────────────────── */
+:root[data-design='winxp'] .rw-window {
+  border: 3px solid #0831d9; border-top: 0; border-radius: 8px 8px 0 0; overflow: hidden;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.35);
+}
+:root[data-design='winxp'] .rw-window > .rw-titlebar { margin: 0 -3px; border-radius: 8px 8px 0 0; padding: 4px 5px 4px 8px; min-height: 30px; }
+:root[data-design='winxp'] .rw-welcome { margin: 0; }
+:root[data-design='winxp'] .rw-welcome > div:last-child { padding: 22px 22px 22px 0; }
+@media (max-width: 640px) { :root[data-design='winxp'] .rw-welcome > div:last-child { padding: 18px; } }
+:root[data-design='winxp'] .rw-window > .rw-body:not(.rw-welcome):not(.rw-dialog) { margin: 0; border-top: 1px solid #d0d0bf; border-bottom: 1px solid #d0d0bf; }
+:root[data-design='winxp'] .rw-toolbar { border-bottom: 1px solid #d0d0bf; }
+:root[data-design='winxp'] .rw-files a { border-radius: 2px; }
+:root[data-design='winxp'] .rw-progress { border-radius: 3px; }
+:root[data-design='winxp'] .rw-tabs span { border: 1px solid #919b9c; border-bottom: 0; border-radius: 3px 3px 0 0; background: linear-gradient(#fff, #f3f3ef); }
+:root[data-design='winxp'] .rw-tabs .on { background: #fcfcfe; border-top: 2px solid #ffc83c; }
+:root[data-design='winxp'] .rw-tabpanel { background: #fcfcfe; border: 1px solid #919b9c; }
+:root[data-design='winxp'] .rw-window:has(.rw-tabs) > .rw-body { border: 0 !important; }
+
+/* ── Taskbar and Start menu ───────────────────────────────── */
+:root[data-design='winxp'] .rw-taskbar { gap: 6px; font-size: 0.82rem; }
+:root[data-design='winxp'] .rw-start {
+  padding: 0 22px 0 10px; border: 0; border-radius: 0 10px 10px 0; color: #fff;
+  font: italic 700 1.15rem/1 'Trebuchet MS', Tahoma, sans-serif; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+  background: radial-gradient(circle at 10% 50%, #3c9c3c 0 40%, transparent 41%), linear-gradient(180deg, #5eac56 0%, #3c873c 15%, #3c9c3c 45%, #4aa94a 85%, #3c873c 100%);
+  box-shadow: inset -2px 0 3px rgba(0, 0, 0, 0.3), 2px 0 4px rgba(0, 0, 0, 0.3);
+}
+:root[data-design='winxp'] .rw-start:hover { filter: brightness(1.1); }
+:root[data-design='winxp'] .rw-start[aria-expanded='true'] { filter: brightness(0.85); }
+:root[data-design='winxp'] .rw-task {
+  border-radius: 3px; background: linear-gradient(180deg, #3c81f3 0%, #3d84f4 20%, #3074ea 80%, #2c6fe4 100%);
+  box-shadow: inset 0 0 1px 1px rgba(0, 0, 0, 0.25), inset 1px 1px rgba(255, 255, 255, 0.35);
+}
+:root[data-design='winxp'] .rw-task:hover { filter: brightness(1.12); }
+:root[data-design='winxp'] .rw-task[aria-current='page'] { background: #1e52b7; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.5); font-weight: 700; }
+:root[data-design='winxp'] .rw-tray {
+  padding: 0 12px; border-left: 1px solid #092e8b; box-shadow: inset 1px 0 #1ca2f3;
+  background: linear-gradient(180deg, #0c59b9 1%, #139ee9 6%, #18b5f2 10%, #139beb 14%, #1290e8 19%, #0d8dea 63%, #0d9ff1 81%, #0f9eed 88%, #119be9 91%, #1392e2 94%, #137ed7 97%, #095bc9 100%);
+}
+
+:root[data-design='winxp'] .rw-start-menu {
+  flex-direction: column; width: min(380px, 100vw); border: 1px solid #0831d9; border-bottom: 0; border-radius: 8px 8px 0 0; overflow: hidden;
+  background: #fff; box-shadow: 3px -2px 10px rgba(0, 0, 0, 0.4);
+}
+:root[data-design='winxp'] .rw-sm-banner {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: #fff;
+  background: linear-gradient(180deg, #1868ce 0%, #0e60cb 12%, #0e60cb 20%, #1164cf 32%, #1667cf 33%, #1b6cd3 47%, #1e70d9 54%, #2476dc 60%, #297ae0 65%, #3482e3 77%, #3786e5 79%, #428ee9 90%, #4791eb 100%);
+  font: 700 1.1rem/1.2 'Trebuchet MS', Tahoma, sans-serif; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+:root[data-design='winxp'] .rw-sm-banner svg { background: #fff; border: 2px solid #d8e4f8; border-radius: 3px; padding: 2px; }
+:root[data-design='winxp'] .rw-sm-cols { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid #f59c3e; }
+:root[data-design='winxp'] .rw-sm-main { padding: 6px 0 !important; }
+:root[data-design='winxp'] .rw-sm-side { padding: 6px 0 !important; background: #d3e5fa; border-left: 1px solid #95bdee; }
+:root[data-design='winxp'] .rw-sm-cols a { padding: 6px 10px; font-size: 0.88rem; }
+:root[data-design='winxp'] .rw-sm-side a { color: #0a246a; }
+:root[data-design='winxp'] .rw-sm-foot {
+  padding: 8px 12px; text-align: right; font-size: 0.85rem;
+  background: linear-gradient(180deg, #4282d6 0%, #3b85e0 3%, #418ae3 5%, #418ae3 17%, #3c87e2 21%, #3786e4 26%, #3482e3 29%, #2e7ee1 39%, #2374df 49%, #2072db 57%, #196edb 62%, #176bd8 72%, #1468d6 75%, #1165d2 83%, #0f61cb 88%);
+}
+:root[data-design='winxp'] .rw-sm-foot a { color: #fff; text-decoration: none; }
+:root[data-design='winxp'] .rw-sm-foot a:hover { text-decoration: underline; }
+@media (max-width: 420px) {
+  :root[data-design='winxp'] .rw-sm-cols { grid-template-columns: 1fr; }
+  :root[data-design='winxp'] .rw-sm-side { border-left: 0; border-top: 1px solid #95bdee; }
+}
+
+/* ── Inner page details ───────────────────────────────────── */
+:root[data-design='winxp'] .page-hero { --hero-bg: linear-gradient(180deg, #f6f8fd, #fff); border-bottom: 1px solid #d0d0bf; }
+:root[data-design='winxp'] .section.alt { background: #f4f3ee; }
+:root[data-design='winxp'] .card h2,
+:root[data-design='winxp'] .card h3 { color: #0046d5; }
+:root[data-design='winxp'] .icon { border: 1px solid #d0d0bf; border-radius: 4px; background: linear-gradient(#fff, #eef3fb); }
+:root[data-design='winxp'] .cta-band { background: linear-gradient(180deg, #f7f6f0, #ece9d8); border: 1px solid #0831d9; }
+:root[data-design='winxp'] .post-card .ph { background: linear-gradient(180deg, #2b6fd6, #a9cdf3 70%, #6fb23f 71%); }

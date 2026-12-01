@@ -2,7 +2,7 @@
    Shared base for all designs.
    Each design lives in src/designs/<id>/ and restyles everything under
    :root[data-design="<id>"]. This file holds neutral defaults for the
-   v2 designs (Ledger, Signal, Console). The Classic (v1) design brings its
+   other designs (Windows 95, Windows XP, Console). The Classic (v1) design brings its
    own complete base in src/designs/classic/design.css, so the rules below
    skip it via :where(:root:not([data-design='classic'])) (zero specificity).
    ───────────────────────────────────────────────────────────── */
@@ -44,16 +44,17 @@ p { margin: 0 0 1em; }
 /* Design switching: only the active design's header/footer/home is shown. */
 .d { display: none; }
 :root[data-design='classic'] .d-classic,
-:root[data-design='ledger'] .d-ledger,
-:root[data-design='signal'] .d-signal,
+:root[data-design='win95'] .d-win95,
+:root[data-design='winxp'] .d-winxp,
 :root[data-design='console'] .d-console { display: contents; }
 
 /* ── v2 designs only (not Classic) ─────────────────────────── */
 
-/* Square edges everywhere in the v2 designs: no rounded panes, cards, buttons or inputs. */
-:where(:root:not([data-design='classic'])) *,
-:where(:root:not([data-design='classic'])) *::before,
-:where(:root:not([data-design='classic'])) *::after { border-radius: 0 !important; }
+/* Square edges in the v2 designs: no rounded panes, cards, buttons or inputs.
+   (Windows XP is exempt: its rounded title bars and buttons are part of the look.) */
+:where(:root:not([data-design='classic']):not([data-design='winxp'])) *,
+:where(:root:not([data-design='classic']):not([data-design='winxp'])) *::before,
+:where(:root:not([data-design='classic']):not([data-design='winxp'])) *::after { border-radius: 0 !important; }
 
 :where(:root:not([data-design='classic'])) body {
   margin: 0;

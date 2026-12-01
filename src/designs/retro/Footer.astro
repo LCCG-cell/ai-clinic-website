@@ -1,0 +1,12 @@
+---
+// Shared footer for the Windows 95 and Windows XP themes: a window status bar.
+import { SITE } from '../../site.config';
+const year = new Date().getFullYear();
+---
+<footer class="rw-status">
+  <span class="rw-field rw-grow">Ready. {SITE.tagline}.</span>
+  <a class="rw-field" href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>
+  <a class="rw-field" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+  <span class="rw-field rw-addr">{SITE.address}</span>
+  <span class="rw-field">© {year} {SITE.name} · <a href={SITE.parent.url}>{SITE.parent.name}</a></span>
+</footer>

@@ -1,0 +1,151 @@
+---
+// Shared home page for the Windows 95 and Windows XP themes: a desktop with icons and windows.
+import { SERVICES, INDUSTRIES } from '../../data/services';
+import { SITE, NAV } from '../../site.config';
+import { formatDate } from '../../lib/blog';
+import { icon, NAV_ICONS } from './icons';
+
+const { posts = [], theme = 'retro' } = Astro.props;
+const id = (s: string) => `${theme}-${s}`;
+const core = SERVICES.filter((s) => s.core);
+
+const steps = [
+  { t: 'Consultation', d: 'We learn how your business runs and where time and money are being lost.' },
+  { t: 'Scope & quote', d: 'A clear plan with a fixed price and the result you can expect.' },
+  { t: 'Build & test', d: 'We build it, test it with your team and refine it until it fits.' },
+  { t: 'Support', d: 'We host, monitor and improve it, and we’re a phone call away.' },
+];
+const checks = [
+  ['Bespoke.', 'Built for how you work, not adapted from a template.'],
+  ['Secure by design.', 'The same security standards we use for managed IT.'],
+  ['Fixed, clear pricing.', 'You know the cost and the result before we start.'],
+  ['Local and accountable.', 'Real people in Christchurch who support what they build.'],
+];
+
+const deco = `<span class="rw-tb-btns" aria-hidden="true">
+  <span class="rw-tb-btn rw-min"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M1 7h6v2H1z" fill="currentColor"/></svg></span>
+  <span class="rw-tb-btn rw-max"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill="currentColor" fill-rule="evenodd"/></svg></span>
+  <span class="rw-tb-btn rw-close"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M1 0l3.5 3.5L8 0l1 1-3.5 3.5L9 8 8 9 4.5 5.5 1 9 0 8l3.5-3.5L0 1z" fill="currentColor"/></svg></span>
+</span>`;
+---
+<div class="rw-home">
+  <nav class="rw-desktop" aria-label="Desktop shortcuts">
+    <ul>
+      {NAV.map((n) => (
+        <li><a class="rw-dicon" href={n.href}><Fragment set:html={icon(NAV_ICONS[n.href] ?? 'doc', 40)} /><span>{n.label}</span></a></li>
+      ))}
+      <li><a class="rw-dicon" href={`tel:${SITE.phoneHref}`}><Fragment set:html={icon('phone', 40)} /><span>Call us</span></a></li>
+    </ul>
+  </nav>
+
+  <div class="rw-windows">
+    <section class="rw-window rw-w-welcome" aria-labelledby={id('welcome')}>
+      <div class="rw-titlebar"><span class="rw-title"><Fragment set:html={icon('logo', 16)} />Welcome to {SITE.name}</span><Fragment set:html={deco} /></div>
+      <div class="rw-body rw-welcome">
+        <div class="rw-welcome-side" aria-hidden="true"><Fragment set:html={icon('logo', 96)} /></div>
+        <div>
+          <p class="eyebrow">AI development · Christchurch, NZ</p>
+          <h1 id={id('welcome')}>Custom AI, built <span class="grad-text">around your business</span></h1>
+          <p class="lead">We design and build bespoke automations, dashboards and apps that save your team time and give you clearer decisions. Backed by decades of IT experience.</p>
+          <div class="rw-actions">
+            <a class="btn btn-primary" href="/contact/">{SITE.cta}</a>
+            <a class="btn btn-ghost" href="/services/">What we build</a>
+          </div>
+          <ul class="rw-checklist" aria-label="Why choose us">
+            <li><span class="rw-check" aria-hidden="true"></span>Decades of IT experience</li>
+            <li><span class="rw-check" aria-hidden="true"></span>Bespoke, not off-the-shelf</li>
+            <li><span class="rw-check" aria-hidden="true"></span>Secure &amp; Privacy Act-aware</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="rw-window" aria-labelledby={id('svc')}>
+      <div class="rw-titlebar"><span class="rw-title"><Fragment set:html={icon('folder', 16)} />Services</span><Fragment set:html={deco} /></div>
+      <div class="rw-toolbar"><span>Address</span><span class="rw-address">C:\AI Clinic\Services</span></div>
+      <div class="rw-body">
+        <h2 id={id('svc')} class="rw-h">What we build</h2>
+        <ul class="rw-files">
+          {core.map((s) => (
+            <li>
+              <a href={`/services/#${s.slug}`}>
+                <Fragment set:html={icon('folder', 32)} />
+                <span><b>{s.title}</b><small>{s.summary}</small></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="rw-wstatus"><span>{SERVICES.length} services</span><a href="/services/">See all services</a></div>
+    </section>
+
+    <section class="rw-window" aria-labelledby={id('wiz')}>
+      <div class="rw-titlebar"><span class="rw-title"><Fragment set:html={icon('computer', 16)} />Setup Wizard</span><Fragment set:html={deco} /></div>
+      <div class="rw-body">
+        <h2 id={id('wiz')} class="rw-h">How it works</h2>
+        <p class="muted">From first conversation to working solution, in four steps.</p>
+        <ol class="rw-steps">
+          {steps.map((s, i) => <li><b>Step {i + 1}: {s.t}</b><span>{s.d}</span></li>)}
+        </ol>
+        <div class="rw-progress" role="img" aria-label="Progress: ready to start"><span></span></div>
+        <div class="rw-wizard-btns">
+          <span class="btn" aria-disabled="true">&lt; Back</span>
+          <a class="btn btn-primary" href="/contact/">Next &gt;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rw-window" aria-labelledby={id('why')}>
+      <div class="rw-titlebar"><span class="rw-title"><Fragment set:html={icon('info', 16)} />AI Clinic Properties</span><Fragment set:html={deco} /></div>
+      <div class="rw-body">
+        <div class="rw-tabs" aria-hidden="true"><span class="on">General</span><span>Industries</span></div>
+        <div class="rw-tabpanel">
+          <h2 id={id('why')} class="rw-h">Built by people who already know IT</h2>
+          <p>AI Clinic is the AI division of {SITE.parent.name}. We’ve spent decades running networks, security and systems for Kiwi businesses, so what we build fits safely into your existing setup.</p>
+          <ul class="rw-checklist">
+            {checks.map(([b, t]) => <li><span class="rw-check" aria-hidden="true"></span><span><b>{b}</b> {t}</span></li>)}
+          </ul>
+          <fieldset class="rw-group">
+            <legend>Industries we work with</legend>
+            <ul class="tags">{INDUSTRIES.map((i) => <li class="tag">{i}</li>)}</ul>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    {posts.length > 0 && (
+      <section class="rw-window" aria-labelledby={id('blog')}>
+        <div class="rw-titlebar"><span class="rw-title"><Fragment set:html={icon('blog', 16)} />Blog - Latest insights</span><Fragment set:html={deco} /></div>
+        <div class="rw-body">
+          <h2 id={id('blog')} class="rw-h">Latest insights</h2>
+          <ul class="rw-files">
+            {posts.map((p: any) => (
+              <li>
+                <a href={`/blog/${p.id}/`}>
+                  <Fragment set:html={icon('doc', 32)} />
+                  <span><b>{p.data.title}</b><small>{formatDate(p.data.date)} · {p.data.description}</small></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="rw-wstatus"><span>{posts.length} recent posts</span><a href="/blog/">All articles</a></div>
+      </section>
+    )}
+
+    <section class="rw-window rw-w-dialog" aria-labelledby={id('cta')}>
+      <div class="rw-titlebar"><span class="rw-title">{SITE.cta}</span><Fragment set:html={deco} /></div>
+      <div class="rw-body rw-dialog">
+        <Fragment set:html={icon('help', 40)} />
+        <div>
+          <h2 id={id('cta')} class="rw-h">Have a process that should be easier?</h2>
+          <p>Book a consultation and we’ll show you what AI can do for it.</p>
+        </div>
+      </div>
+      <div class="rw-dialog-btns">
+        <a class="btn btn-primary" href="/contact/">Yes, book now</a>
+        <a class="btn" href={`tel:${SITE.phoneHref}`}>Call {SITE.phone}</a>
+      </div>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,279 @@
+/* ─────────────────────────────────────────────────────────────
+   RETRO DESKTOP: shared layout for the Windows 95 and Windows XP themes.
+   The page is a desktop; inner pages sit in one big window
+   (title bar + menu bar from Header.astro, <main> as the window body,
+   status bar from Footer.astro). The home page is a desktop of windows.
+   A taskbar with a Start menu is fixed to the bottom.
+   Colours, bevels and fonts come from each theme's design.css as variables.
+   ───────────────────────────────────────────────────────────── */
+
+:root:is([data-design='win95'], [data-design='winxp']) {
+  --tb-h: 34px;
+  --win-max: 1180px;
+  --section-pad: clamp(28px, 4vw, 44px);
+  color-scheme: light;
+}
+
+/* ── Desktop ──────────────────────────────────────────────── */
+:root:is([data-design='win95'], [data-design='winxp']) body {
+  min-height: 100vh;
+  padding: 14px 12px calc(var(--tb-h) + 28px);
+  background: var(--desk);
+  color: var(--ink);
+  font: var(--ui-size, 15px)/1.55 var(--font);
+  -webkit-font-smoothing: auto;
+}
+:root:is([data-design='win95'], [data-design='winxp']) a { color: var(--link); }
+:root:is([data-design='win95'], [data-design='winxp']) :focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+:root:is([data-design='win95'], [data-design='winxp']) :is(h1, h2, h3, h4) { font-family: var(--display); color: var(--ink); letter-spacing: 0; text-transform: none; }
+:root:is([data-design='win95'], [data-design='winxp']) h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.12; }
+:root:is([data-design='win95'], [data-design='winxp']) h2 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.2; }
+:root:is([data-design='win95'], [data-design='winxp']) h3 { font-size: 1.15rem; line-height: 1.3; }
+:root:is([data-design='win95'], [data-design='winxp']) .grad-text { color: var(--brand); }
+:root:is([data-design='win95'], [data-design='winxp']) .eyebrow { color: var(--brand); font-size: 0.78rem; letter-spacing: 0.08em; font-weight: 700; }
+:root:is([data-design='win95'], [data-design='winxp']) .lead { color: var(--ink-2); font-size: 1.1rem; }
+:root:is([data-design='win95'], [data-design='winxp']) .muted { color: var(--muted); }
+:root:is([data-design='win95'], [data-design='winxp']) ::selection { background: var(--sel-bg); color: var(--sel-ink); }
+
+/* ── The page window (inner pages) ────────────────────────── */
+:root:is([data-design='win95'], [data-design='winxp']) .rw-chrome,
+:root:is([data-design='win95'], [data-design='winxp']) main:not(:has(.rw-home)),
+:root:is([data-design='win95'], [data-design='winxp']) .rw-status {
+  max-width: var(--win-max);
+  margin-inline: auto;
+}
+:root:is([data-design='win95'], [data-design='winxp']) main:not(:has(.rw-home)) { background: var(--win-body); min-height: 50vh; }
+:root:is([data-design='win95'], [data-design='winxp']) main:has(.rw-home) { max-width: 1320px; margin-inline: auto; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-titlebar {
+  display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 3px 3px 6px;
+  background: var(--title-bg); color: var(--title-ink); user-select: none;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .rw-title {
+  display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+  font: var(--title-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .rw-title svg { flex: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tb-btns { display: flex; gap: 2px; flex: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tb-btn { display: grid; place-items: center; text-decoration: none; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-menubar { display: flex; flex-wrap: wrap; gap: 0 2px; padding: 2px 4px; background: var(--face); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-menubar a { display: inline-block; padding: 2px 9px; color: var(--ink); text-decoration: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-menubar a::first-letter { text-decoration: underline; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-menubar a:hover,
+:root:is([data-design='win95'], [data-design='winxp']) .rw-menubar a[aria-current='page'] { background: var(--sel-bg); color: var(--sel-ink); }
+
+/* Status bar (footer) */
+:root:is([data-design='win95'], [data-design='winxp']) .rw-status {
+  display: flex; flex-wrap: wrap; gap: 3px; padding: 4px; background: var(--face); font-size: 0.85rem; color: var(--ink);
+}
+:root:is([data-design='win95'], [data-design='winxp']) .rw-field { padding: 2px 8px; color: var(--ink); text-decoration: none; box-shadow: var(--field-sunken); white-space: nowrap; }
+:root:is([data-design='win95'], [data-design='winxp']) a.rw-field:hover { color: var(--brand); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-field a { color: inherit; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-grow { flex: 1 1 200px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) {
+  :root:is([data-design='win95'], [data-design='winxp']) .rw-addr { display: none; }
+  :root:is([data-design='win95'], [data-design='winxp']) .rw-field { white-space: normal; }
+}
+/* On the home page the status bar stands alone below the desktop windows */
+:root:is([data-design='win95'], [data-design='winxp']) main:has(.rw-home) ~ .d .rw-status { margin-top: 18px; max-width: 1320px; }
+
+/* ── Taskbar and Start menu ───────────────────────────────── */
+:root:is([data-design='win95'], [data-design='winxp']) .rw-taskbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; height: var(--tb-h);
+  display: flex; align-items: center; gap: 4px; padding: 0 2px 0 0; background: var(--tb-bg); color: var(--tb-ink);
+  font-size: 0.85rem;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .rw-start {
+  display: flex; align-items: center; gap: 6px; height: 100%; flex: none; cursor: pointer; font: inherit;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tasks { display: flex; gap: 3px; flex: 1; min-width: 0; height: 100%; align-items: center; overflow: hidden; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-task {
+  flex: 0 1 150px; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 8px; height: calc(100% - 6px);
+  text-decoration: none; color: var(--task-ink); white-space: nowrap; overflow: hidden;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .rw-task span { overflow: hidden; text-overflow: ellipsis; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-task svg { flex: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tray { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px; margin-left: auto; flex: none; white-space: nowrap; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tray a { display: grid; color: inherit; }
+@media (max-width: 760px) { :root:is([data-design='win95'], [data-design='winxp']) .rw-tasks { display: none; } }
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-start-menu {
+  position: fixed; left: 0; bottom: var(--tb-h); z-index: 95; width: min(360px, 100vw); display: flex; font-size: 0.95rem;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .rw-start-menu[hidden] { display: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-sm-cols { flex: 1; min-width: 0; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-sm-cols ul { list-style: none; margin: 0; padding: 0; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-sm-cols a { display: flex; align-items: center; gap: 10px; padding: 6px 12px; color: var(--ink); text-decoration: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-sm-cols a:hover,
+:root:is([data-design='win95'], [data-design='winxp']) .rw-sm-cols a:focus-visible { background: var(--sel-bg); color: var(--sel-ink); outline: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-sm-cols svg { flex: none; }
+
+/* Theme picker sits above the taskbar */
+:root:is([data-design='win95'], [data-design='winxp']) .dp { bottom: calc(var(--tb-h) + 12px); }
+
+/* ── Home: desktop icons + windows ────────────────────────── */
+:root:is([data-design='win95'], [data-design='winxp']) .rw-home { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; align-items: start; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-desktop { position: sticky; top: 14px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-desktop ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dicon {
+  display: grid; justify-items: center; gap: 4px; width: 92px; padding: 4px 2px; text-align: center;
+  color: #fff; text-decoration: none; font-size: 0.85rem; line-height: 1.2;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dicon span { padding: 1px 3px; text-shadow: var(--icon-shadow, none); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dicon:hover span,
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dicon:focus-visible span { background: var(--sel-bg); color: var(--sel-ink); text-shadow: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dicon:focus-visible { outline: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dicon:focus-visible span { outline: 1px dotted #fff; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-w-welcome { grid-column: 1 / -1; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-w-dialog { grid-column: 1 / -1; justify-self: center; width: min(580px, 100%); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-window { background: var(--face); min-width: 0; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-body { padding: 16px 18px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-h { font-size: 1.3rem; margin-bottom: 10px; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-welcome { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; background: var(--win-body); margin: 4px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-welcome-side { padding: 20px; background: var(--welcome-side); align-self: stretch; display: grid; align-content: start; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-welcome h1 { margin-bottom: 14px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-checklist li { display: flex; gap: 10px; align-items: start; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-check {
+  flex: none; width: 15px; height: 15px; margin-top: 0.22em; background: #fff; box-shadow: var(--field-sunken); border: var(--check-border, 0);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Cpath d='M3.5 7.5l2.5 2.5 5.5-5.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+}
+@media (max-width: 640px) {
+  :root:is([data-design='win95'], [data-design='winxp']) .rw-welcome { grid-template-columns: 1fr; }
+  :root:is([data-design='win95'], [data-design='winxp']) .rw-welcome-side { display: none; }
+}
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-toolbar { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-size: 0.85rem; background: var(--face); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-address { flex: 1; background: #fff; padding: 2px 6px; box-shadow: var(--field-sunken); border: var(--field-border-xp, 0); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-window > .rw-body:not(.rw-welcome):not(.rw-dialog) { background: var(--win-body); margin: 0 4px; box-shadow: var(--field-sunken); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files a { display: flex; gap: 12px; align-items: start; padding: 8px; color: var(--ink); text-decoration: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files a:hover,
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files a:focus-visible { background: var(--sel-bg); color: var(--sel-ink); outline: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files a:hover small,
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files a:focus-visible small { color: inherit; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files svg { flex: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files span { display: grid; gap: 2px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-files small { color: var(--muted); font-size: 0.9rem; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-wstatus { display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px 6px; font-size: 0.85rem; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-wstatus a { color: var(--ink); }
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-steps { margin: 12px 0 16px; padding-left: 0; list-style: none; display: grid; gap: 10px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-steps li { display: grid; gap: 1px; padding-left: 26px; position: relative; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-steps li::before { content: '▸'; position: absolute; left: 6px; top: 0; color: var(--brand); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-steps span { color: var(--ink-2); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-progress { height: 22px; padding: 3px; background: #fff; box-shadow: var(--field-sunken); border: var(--field-border-xp, 0); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-progress span { display: block; height: 100%; width: 25%; background: repeating-linear-gradient(90deg, var(--progress) 0 9px, transparent 9px 11px); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-wizard-btns,
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dialog-btns { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dialog-btns { margin: 0; padding: 4px 18px 18px; justify-content: center; }
+:root:is([data-design='win95'], [data-design='winxp']) .btn[aria-disabled='true'] { color: var(--disabled); text-shadow: var(--disabled-shadow, none); pointer-events: none; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tabs { display: flex; gap: 0; position: relative; z-index: 1; margin-bottom: -1px; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tabs span { padding: 3px 12px; font-size: 0.9rem; background: var(--face); box-shadow: var(--tab-shadow); color: var(--ink); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tabs .on { padding-top: 5px; margin-top: -2px; font-weight: 700; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-tabpanel { padding: 16px; box-shadow: var(--panel-shadow); background: var(--face); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-window:has(.rw-tabs) > .rw-body { background: var(--face) !important; box-shadow: none !important; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-group { margin: 18px 0 0; padding: 10px 12px 12px; border: var(--group-border); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-group legend { padding: 0 4px; font-size: 0.9rem; color: var(--group-legend, var(--ink)); }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-group .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dialog { display: flex; gap: 16px; align-items: start; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dialog svg { flex: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .rw-dialog p { margin: 0; }
+
+@media (max-width: 900px) { :root:is([data-design='win95'], [data-design='winxp']) .rw-windows { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  :root:is([data-design='win95'], [data-design='winxp']) body { padding-inline: 8px; }
+  :root:is([data-design='win95'], [data-design='winxp']) .rw-home { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  :root:is([data-design='win95'], [data-design='winxp']) .rw-desktop { position: static; }
+  :root:is([data-design='win95'], [data-design='winxp']) .rw-desktop ul { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+  :root:is([data-design='win95'], [data-design='winxp']) .rw-dicon { width: auto; }
+}
+
+/* ── Shared page components (services, case studies, about, contact, blog) ── */
+:root:is([data-design='win95'], [data-design='winxp']) .container { max-width: 100%; padding: 0 clamp(16px, 3vw, 32px); }
+:root:is([data-design='win95'], [data-design='winxp']) .section { padding: var(--section-pad) 0; }
+:root:is([data-design='win95'], [data-design='winxp']) .section.alt { background: var(--surface-2); }
+:root:is([data-design='win95'], [data-design='winxp']) .page-hero { padding: clamp(24px, 4vw, 44px) 0 clamp(16px, 3vw, 28px); background: var(--hero-bg, transparent); }
+:root:is([data-design='win95'], [data-design='winxp']) .page-hero[style] { min-height: 0 !important; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 96px; min-height: 32px;
+  padding: 5px 18px; font: inherit; font-size: 0.95rem; font-weight: 400; color: #000; text-decoration: none; cursor: pointer;
+  background: var(--btn-bg); border: var(--btn-border); box-shadow: var(--btn-shadow); transition: none;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .btn:hover { background: var(--btn-bg-hover, var(--btn-bg)); box-shadow: var(--btn-shadow-hover, var(--btn-shadow)); color: #000; }
+:root:is([data-design='win95'], [data-design='winxp']) .btn:active { box-shadow: var(--btn-shadow-active); background: var(--btn-bg-active, var(--btn-bg)); }
+:root:is([data-design='win95'], [data-design='winxp']) .btn-primary { font-weight: 700; outline: var(--btn-default-ring); outline-offset: var(--btn-default-offset, 0); }
+:root:is([data-design='win95'], [data-design='winxp']) .btn-ghost { color: #000; }
+:root:is([data-design='win95'], [data-design='winxp']) .btn:disabled { color: var(--disabled); cursor: progress; }
+:root:is([data-design='win95'], [data-design='winxp']) .cta-band .btn { background: var(--btn-bg); color: #000; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .card {
+  background: var(--card-bg); border: var(--card-border); box-shadow: var(--card-shadow); padding: 18px 20px;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .icon { width: 40px; height: 40px; background: var(--card-bg); color: var(--brand); border: 0; box-shadow: var(--field-sunken); }
+:root:is([data-design='win95'], [data-design='winxp']) .tag {
+  display: inline-block; padding: 1px 8px; font-size: 0.8rem; font-weight: 400; color: #000; text-decoration: none;
+  background: var(--btn-bg); border: var(--btn-border); box-shadow: var(--btn-shadow);
+}
+:root:is([data-design='win95'], [data-design='winxp']) a.tag:hover { color: var(--brand); border-color: inherit; }
+:root:is([data-design='win95'], [data-design='winxp']) .chip {
+  font: inherit; font-size: 0.9rem; padding: 4px 12px; color: #000; cursor: pointer;
+  background: var(--btn-bg); border: var(--btn-border); box-shadow: var(--btn-shadow);
+}
+:root:is([data-design='win95'], [data-design='winxp']) .chip:hover { color: #000; border-color: inherit; }
+:root:is([data-design='win95'], [data-design='winxp']) .chip.active { font-weight: 700; background: var(--btn-bg-active, var(--btn-bg)); box-shadow: var(--btn-shadow-active); color: #000; }
+
+:root:is([data-design='win95'], [data-design='winxp']) .cta-band {
+  background: var(--face); color: var(--ink); box-shadow: var(--card-shadow); border: var(--card-border); padding: clamp(20px, 4vw, 32px);
+}
+:root:is([data-design='win95'], [data-design='winxp']) .cta-band h2 { color: var(--ink); }
+:root:is([data-design='win95'], [data-design='winxp']) .cta-band p { opacity: 1; color: var(--ink-2); }
+
+:root:is([data-design='win95'], [data-design='winxp']) .form input,
+:root:is([data-design='win95'], [data-design='winxp']) .form select,
+:root:is([data-design='win95'], [data-design='winxp']) .form textarea {
+  font: inherit; color: #000; background: #fff; padding: 6px 8px; border: var(--field-border-xp, 0); box-shadow: var(--field-sunken);
+}
+:root:is([data-design='win95'], [data-design='winxp']) .form input:focus,
+:root:is([data-design='win95'], [data-design='winxp']) .form select:focus,
+:root:is([data-design='win95'], [data-design='winxp']) .form textarea:focus { outline: 1px dotted #000; outline-offset: 1px; }
+:root:is([data-design='win95'], [data-design='winxp']) .form label { color: var(--ink); }
+
+:root:is([data-design='win95'], [data-design='winxp']) .post-card {
+  background: var(--card-bg); border: var(--card-border); box-shadow: var(--card-shadow); transition: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; padding: 4px;
+}
+:root:is([data-design='win95'], [data-design='winxp']) .post-card:hover { transform: none; }
+:root:is([data-design='win95'], [data-design='winxp']) .post-card .media { box-shadow: var(--field-sunken); }
+:root:is([data-design='win95'], [data-design='winxp']) .post-card .ph { background: var(--desk); opacity: 1; }
+:root:is([data-design='win95'], [data-design='winxp']) .post-card .ph span { color: #fff; font-family: var(--display); text-transform: none; opacity: 1; }
+:root:is([data-design='win95'], [data-design='winxp']) .post-card .body { padding: 14px 14px 12px; }
+:root:is([data-design='win95'], [data-design='winxp']) .post-card h3 a { color: var(--ink); }
+:root:is([data-design='win95'], [data-design='winxp']) .post-card h3 a:hover { color: var(--brand); }
+
+:root:is([data-design='win95'], [data-design='winxp']) .result { background: #fff; box-shadow: var(--field-sunken); border: var(--field-border-xp, 0); }
+:root:is([data-design='win95'], [data-design='winxp']) .result b { color: var(--brand); }
+
+:root:is([data-design='win95'], [data-design='winxp']) .prose { font-size: 1.05rem; line-height: 1.7; color: var(--ink); padding-top: 28px; padding-bottom: 12px; }
+:root:is([data-design='win95'], [data-design='winxp']) .prose a { color: var(--link); }
+:root:is([data-design='win95'], [data-design='winxp']) .prose code { background: var(--surface-2); padding: 1px 4px; font-family: var(--mono); font-size: 0.9em; }
+:root:is([data-design='win95'], [data-design='winxp']) .prose pre { background: #000; color: #c0c0c0; padding: 16px; font-family: var(--mono); box-shadow: var(--field-sunken); }
+:root:is([data-design='win95'], [data-design='winxp']) .prose pre code { background: none; color: inherit; padding: 0; }
+:root:is([data-design='win95'], [data-design='winxp']) .prose blockquote { margin: 1.5em 0; padding: 12px 16px; background: var(--note-bg); border: var(--note-border); color: var(--ink); }
+:root:is([data-design='win95'], [data-design='winxp']) .prose table { border-collapse: collapse; background: #fff; box-shadow: var(--field-sunken); }
+:root:is([data-design='win95'], [data-design='winxp']) .prose th { background: var(--face); box-shadow: var(--btn-shadow); text-align: left; }
+:root:is([data-design='win95'], [data-design='winxp']) .prose th,
+:root:is([data-design='win95'], [data-design='winxp']) .prose td { padding: 6px 10px; border: 1px solid var(--line); }
+:root:is([data-design='win95'], [data-design='winxp']) .cover { box-shadow: var(--field-sunken); padding: 3px; background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:is([data-design='win95'], [data-design='winxp']) * { transition: none !important; animation: none !important; }
+}

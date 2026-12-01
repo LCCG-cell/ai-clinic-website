@@ -1,0 +1,106 @@
+---
+// Shared header for the Windows 95 and Windows XP themes:
+//  1. On inner pages, the window title bar + menu bar that sits on top of <main>.
+//  2. The taskbar (Start menu, page buttons, clock), fixed to the bottom of the screen.
+// The look of each theme comes from src/designs/<theme>/design.css (+ retro/retro.css for layout).
+import { SITE, NAV } from '../../site.config';
+import { icon, NAV_ICONS } from './icons';
+
+interface Props { path?: string; theme: 'win95' | 'winxp' }
+const { path = '/', theme } = Astro.props;
+
+const current = NAV.find((n) => path.startsWith(n.href));
+const isHome = path === '/';
+const pageLabel = current?.label ?? (isHome ? 'Home' : 'Page not found');
+const menuId = `${theme}-start-menu`;
+const winBtns = `
+  <span class="rw-tb-btn rw-min"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M1 7h6v2H1z" fill="currentColor"/></svg></span>
+  <span class="rw-tb-btn rw-max"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill="currentColor" fill-rule="evenodd"/></svg></span>`;
+---
+{!isHome && (
+  <div class="rw-chrome">
+    <div class="rw-titlebar">
+      <span class="rw-title"><Fragment set:html={icon(NAV_ICONS[current?.href ?? '/'] ?? 'doc', 16)} />{pageLabel} - {SITE.name}</span>
+      <span class="rw-tb-btns">
+        <Fragment set:html={winBtns} />
+        <a class="rw-tb-btn rw-close" href="/" aria-label="Close this window and go to the home page"><svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><path d="M1 0l3.5 3.5L8 0l1 1-3.5 3.5L9 8 8 9 4.5 5.5 1 9 0 8l3.5-3.5L0 1z" fill="currentColor"/></svg></a>
+      </span>
+    </div>
+    <nav class="rw-menubar" aria-label="Main">
+      <a href="/">Home</a>
+      {NAV.map((n) => <a href={n.href} aria-current={current?.href === n.href ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+  </div>
+)}
+
+<div class="rw-taskbar" data-theme-id={theme}>
+  <button class="rw-start" type="button" aria-expanded="false" aria-controls={menuId}>
+    <Fragment set:html={icon('logo', 18)} /><span>Start</span>
+  </button>
+  <nav class="rw-tasks" aria-label="Pages">
+    <a class="rw-task" href="/" aria-current={isHome ? 'page' : undefined}><Fragment set:html={icon('home', 16)} /><span>Home</span></a>
+    {NAV.map((n) => (
+      <a class="rw-task" href={n.href} aria-current={current?.href === n.href ? 'page' : undefined}>
+        <Fragment set:html={icon(NAV_ICONS[n.href] ?? 'doc', 16)} /><span>{n.label}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="rw-tray">
+    <a href={`tel:${SITE.phoneHref}`} class="rw-tray-phone" aria-label={`Call ${SITE.phone}`}><Fragment set:html={icon('phone', 16)} /></a>
+    <time class="rw-clock">--:--</time>
+  </div>
+</div>
+
+<div class="rw-start-menu" id={menuId} hidden>
+  <div class="rw-sm-banner"><Fragment set:html={icon('logo', 28)} /><span><b>AI</b> Clinic</span></div>
+  <div class="rw-sm-cols">
+    <ul class="rw-sm-main">
+      <li><a href="/"><Fragment set:html={icon('home', 24)} /><span>Home</span></a></li>
+      {NAV.map((n) => <li><a href={n.href}><Fragment set:html={icon(NAV_ICONS[n.href] ?? 'doc', 24)} /><span>{n.label}</span></a></li>)}
+    </ul>
+    <ul class="rw-sm-side">
+      <li><a href="/contact/"><Fragment set:html={icon('help', 24)} /><span><b>{SITE.cta}</b></span></a></li>
+      <li><a href={`tel:${SITE.phoneHref}`}><Fragment set:html={icon('phone', 24)} /><span>Call {SITE.phone}</span></a></li>
+      <li><a href={`mailto:${SITE.email}`}><Fragment set:html={icon('mail', 24)} /><span>Email us</span></a></li>
+      <li><a href={SITE.bookingUrl}><Fragment set:html={icon('calendar', 24)} /><span>Book an appointment</span></a></li>
+    </ul>
+  </div>
+  <div class="rw-sm-foot"><a href={SITE.parent.url}>A division of {SITE.parent.name}</a></div>
+</div>
+
+<script>
+  // Start menus (one per retro theme in the page) and taskbar clocks.
+  document.querySelectorAll<HTMLButtonElement>('.rw-start').forEach((btn) => {
+    const menu = document.getElementById(btn.getAttribute('aria-controls') || '');
+    if (!menu) return;
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      set(menu.hidden);
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !menu.contains(e.target as Node)) set(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        set(false);
+        btn.focus();
+      }
+    });
+  });
+
+  const fmt = new Intl.DateTimeFormat('en-NZ', { hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Auckland' });
+  const tick = () => {
+    const now = new Date();
+    document.querySelectorAll<HTMLTimeElement>('.rw-clock').forEach((c) => {
+      c.textContent = fmt.format(now).toUpperCase();
+      c.dateTime = now.toISOString();
+      c.title = 'Christchurch time';
+    });
+  };
+  tick();
+  setInterval(tick, 20000);
+</script>

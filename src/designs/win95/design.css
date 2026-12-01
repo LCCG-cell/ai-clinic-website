@@ -1,0 +1,142 @@
+/* ─────────────────────────────────────────────────────────────
+   WINDOWS 95: teal desktop, grey bevelled windows, navy title bars,
+   square everything. Layout lives in ../retro/retro.css; this file sets
+   the look. Every selector is scoped to :root[data-design='win95'].
+   ───────────────────────────────────────────────────────────── */
+
+:root[data-design='win95'] {
+  --desk: #008080;
+  --face: #c0c0c0;
+  --win-body: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #e7e7e7;
+  --ink: #000000;
+  --ink-2: #1e1e1e;
+  --muted: #4a4a4a;
+  --line: #808080;
+  --link: #0000c8;
+  --brand: #c8202b;
+  --sel-bg: #000080;
+  --sel-ink: #ffffff;
+  --disabled: #808080;
+  --disabled-shadow: 1px 1px 0 #fff;
+  --progress: #000080;
+  --welcome-side: #808080;
+  --note-bg: #ffffe1;
+  --note-border: 1px solid #000;
+
+  --font: 'Pixelated MS Sans Serif', 'Microsoft Sans Serif', 'MS Sans Serif', Tahoma, Geneva, Verdana, sans-serif;
+  --display: 'Pixelify Sans', 'Microsoft Sans Serif', Tahoma, sans-serif;
+  --mono: 'Fixedsys', 'Courier New', Consolas, monospace;
+  --title-font: 700 0.9rem/1.2 var(--font);
+  --ui-size: 15px;
+
+  /* Bevels */
+  --bevel-out: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+  --bevel-in: inset -1px -1px #ffffff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+  --field-sunken: inset -1px -1px #ffffff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+  --tab-shadow: inset -1px 0 #0a0a0a, inset 1px 1px #ffffff, inset -2px 0 #808080, inset 2px 2px #dfdfdf;
+  --panel-shadow: var(--bevel-out);
+
+  --title-bg: #000080;
+  --title-ink: #ffffff;
+
+  --btn-bg: #c0c0c0;
+  --btn-border: 0;
+  --btn-shadow: var(--bevel-out);
+  --btn-shadow-active: var(--bevel-in);
+  --btn-default-ring: 1px solid #000;
+
+  --card-bg: #c0c0c0;
+  --card-border: 0;
+  --card-shadow: var(--bevel-out);
+  --group-border: 1px solid #808080;
+
+  --tb-bg: #c0c0c0;
+  --tb-ink: #000;
+  --task-ink: #000;
+}
+
+/* ── Page window frame ────────────────────────────────────── */
+:root[data-design='win95'] .rw-chrome {
+  padding: 3px 3px 0;
+  background: var(--face);
+  box-shadow: inset 1px 1px #dfdfdf, inset 2px 2px #fff, inset -1px 0 #0a0a0a, inset -2px 0 #808080;
+}
+:root[data-design='win95'] main:not(:has(.rw-home)) {
+  border: 3px solid var(--face);
+  border-top: 0;
+  border-bottom: 0;
+  box-shadow: -1px 0 #dfdfdf, 1px 0 #0a0a0a, inset 1px 1px #808080, inset -1px 0 #fff;
+}
+:root[data-design='win95'] .rw-status {
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 0 #dfdfdf, inset -2px -2px #808080, inset 2px 0 #fff;
+  padding: 3px 5px 5px;
+}
+:root[data-design='win95'] main:has(.rw-home) ~ .d .rw-status { box-shadow: var(--bevel-out); }
+
+/* Title bar buttons */
+:root[data-design='win95'] .rw-tb-btn {
+  width: 18px; height: 16px; background: var(--face); color: #000; box-shadow: var(--bevel-out);
+}
+:root[data-design='win95'] .rw-tb-btn.rw-close { margin-left: 2px; }
+:root[data-design='win95'] a.rw-tb-btn:active { box-shadow: var(--bevel-in); }
+
+/* Menu bar hover is a flat highlight */
+:root[data-design='win95'] .rw-menubar { padding: 3px 2px; }
+
+/* ── Desktop windows ──────────────────────────────────────── */
+:root[data-design='win95'] .rw-window { padding: 3px; box-shadow: var(--bevel-out); }
+:root[data-design='win95'] .rw-welcome { box-shadow: var(--field-sunken); margin: 4px 1px 1px; }
+:root[data-design='win95'] .rw-welcome-side { background: linear-gradient(180deg, #000080, #1084d0); }
+:root[data-design='win95'] .rw-welcome > div:last-child { padding: 20px 20px 20px 0; }
+@media (max-width: 640px) { :root[data-design='win95'] .rw-welcome > div:last-child { padding: 18px; } }
+:root[data-design='win95'] .rw-window > .rw-body:not(.rw-welcome):not(.rw-dialog) { margin: 0 1px; }
+:root[data-design='win95'] .rw-toolbar { padding: 4px 2px; }
+:root[data-design='win95'] .rw-wstatus { padding: 4px 2px 1px; }
+:root[data-design='win95'] .rw-wstatus > * { box-shadow: var(--field-sunken); padding: 1px 8px; }
+:root[data-design='win95'] .rw-tabs { margin-left: 2px; }
+:root[data-design='win95'] .rw-group { box-shadow: 1px 1px #fff, inset 1px 1px #fff; }
+:root[data-design='win95'] .rw-dicon { --icon-shadow: none; }
+
+/* ── Taskbar and Start menu ───────────────────────────────── */
+:root[data-design='win95'] .rw-taskbar { box-shadow: inset 0 1px #dfdfdf, inset 0 2px #fff; padding: 3px 2px 2px; gap: 4px; }
+:root[data-design='win95'] .rw-start {
+  padding: 0 8px 0 5px; height: calc(100% - 2px); font-weight: 700; color: #000; background: var(--face); border: 0;
+  box-shadow: var(--bevel-out);
+}
+:root[data-design='win95'] .rw-start[aria-expanded='true'] { box-shadow: var(--bevel-in); outline: 1px dotted #000; outline-offset: -5px; }
+:root[data-design='win95'] .rw-tasks { padding-left: 4px; border-left: 1px solid #808080; box-shadow: inset 1px 0 #fff; }
+:root[data-design='win95'] .rw-task { background: var(--face); box-shadow: var(--bevel-out); }
+:root[data-design='win95'] .rw-task[aria-current='page'] {
+  box-shadow: var(--bevel-in); font-weight: 700;
+  background: repeating-conic-gradient(#c0c0c0 0 25%, #fff 0 50%) 0 0 / 2px 2px;
+}
+:root[data-design='win95'] .rw-tray { height: calc(100% - 2px); box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
+
+:root[data-design='win95'] .rw-start-menu { background: var(--face); box-shadow: var(--bevel-out); padding: 3px; width: min(300px, 100vw); }
+:root[data-design='win95'] .rw-sm-banner {
+  width: 32px; flex: none; display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; padding: 8px 0;
+  background: linear-gradient(0deg, #c8202b, #7a0f16); color: #fff;
+}
+:root[data-design='win95'] .rw-sm-banner span {
+  writing-mode: vertical-rl; transform: rotate(180deg); font: 400 1.35rem/1 var(--font); letter-spacing: 0.02em;
+}
+:root[data-design='win95'] .rw-sm-banner b { font-weight: 800; }
+:root[data-design='win95'] .rw-sm-banner svg { width: 20px; height: 20px; }
+:root[data-design='win95'] .rw-sm-side { border-top: 1px solid #808080; box-shadow: inset 0 1px #fff; margin-top: 3px; padding-top: 3px; }
+:root[data-design='win95'] .rw-sm-cols a { padding: 6px 12px 6px 8px; }
+:root[data-design='win95'] .rw-sm-foot { display: none; }
+
+/* ── Inner page details ───────────────────────────────────── */
+:root[data-design='win95'] .page-hero { border-bottom: 1px solid #808080; box-shadow: 0 1px #fff; }
+:root[data-design='win95'] .section.alt { background: #f0f0f0; }
+:root[data-design='win95'] .cta-band::before {
+  content: ''; width: 40px; height: 40px; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231d5fc2' stroke='%230d3a80'/%3E%3Cpath d='M11.5 12.5a4.5 4.5 0 1 1 6.6 4c-1.4.8-2.1 1.5-2.1 3.2' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='24' r='1.8' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root[data-design='win95'] .cta-band { justify-content: flex-start; }
+:root[data-design='win95'] .cta-band > div { flex: 1 1 320px; }
+:root[data-design='win95'] .card h2,
+:root[data-design='win95'] .card h3 { color: #000; }
+:root[data-design='win95'] .post-card .media { background: #fff; }

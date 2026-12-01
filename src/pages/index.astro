@@ -2,8 +2,7 @@
 // Home page. Each design has its own completely different home layout in src/designs/<id>/Home.astro.
 import Base from '../layouts/Base.astro';
 import ClassicHome from '../designs/classic/Home.astro';
-import LedgerHome from '../designs/ledger/Home.astro';
-import SignalHome from '../designs/signal/Home.astro';
+import RetroHome from '../designs/retro/Home.astro';
 import ConsoleHome from '../designs/console/Home.astro';
 import { getPosts } from '../lib/blog';
 import { DESIGN } from '../site.config';
@@ -13,7 +12,7 @@ const show = (id: string) => DESIGN.showPicker || DESIGN.default === id;
 ---
 <Base>
   {show('classic') && <div class="d d-classic"><ClassicHome posts={posts} /></div>}
-  {show('ledger') && <div class="d d-ledger"><LedgerHome posts={posts} /></div>}
-  {show('signal') && <div class="d d-signal"><SignalHome posts={posts} /></div>}
+  {show('win95') && <div class="d d-win95"><RetroHome theme="win95" posts={posts} /></div>}
+  {show('winxp') && <div class="d d-winxp"><RetroHome theme="winxp" posts={posts} /></div>}
   {show('console') && <div class="d d-console"><ConsoleHome posts={posts} /></div>}
 </Base>

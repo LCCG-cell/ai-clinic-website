@@ -99,16 +99,18 @@ Open http://localhost:8788. This builds the site and runs it with the Cloudflare
 
 ## 🎨 Website designs
 
-The site has four complete designs. Each has its own layout, header, footer and home page, and all use Computer Clinic red. They share the same content (services, case studies, blog, contact details).
+The site has four themes. Each has its own layout, header, footer and home page. They share the same content (services, case studies, blog, contact details).
 
-| Design | Look |
+| Theme | Look |
 |---|---|
 | `classic` | **Default.** The original v1 look: friendly, rounded cards, red buttons, dashboard hero |
-| `ledger` | Editorial grid, huge serif headlines, hairline rules, white space (square edges) |
-| `signal` | Bold full-width red and black blocks, giant uppercase headlines, thick borders (square edges) |
+| `win95` | Windows 95 style: teal desktop with icons, grey bevelled windows, taskbar with a Start menu |
+| `winxp` | Windows XP style: blue rounded title bars, green Start button, rolling-hills desktop |
 | `console` | Dark technical look with a side menu, data panels and the AI terminal (square edges) |
 
-**To preview:** use the red **Design** button at the bottom-left of any page, or add `?design=signal` (etc.) to a link. The choice is remembered as you browse.
+The two Windows themes share their layout (`src/designs/retro/`: header with taskbar and Start menu, status-bar footer, desktop home page, `retro.css`). `src/designs/win95/design.css` and `src/designs/winxp/design.css` set each one's colours and details. They use the AI Clinic logo, not Microsoft's.
+
+**To preview:** use the red **Theme** button at the bottom-left of any page, or add `?design=win95` (etc.) to a link. The choice is remembered as you browse.
 
 **To choose one for launch:** in `src/site.config.ts`, set `DESIGN.default` to the design you want and `showPicker: false`. Only that design is then built into the site, and the button disappears.
 
