@@ -6,10 +6,10 @@ const designs = DESIGNS.map((d) => ({ id: d.id, href: fontsHref(d) }));
 <div class="dp">
   <button class="dp-toggle" aria-expanded="false" aria-controls="dp-panel">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>
-    <span>Design</span>
+    <span>Theme</span>
   </button>
-  <div id="dp-panel" class="dp-panel" role="group" aria-label="Choose a website design" hidden>
-    <p class="dp-title">Website design</p>
+  <div id="dp-panel" class="dp-panel" role="group" aria-label="Choose a website theme" hidden>
+    <p class="dp-title">Website theme</p>
     {DESIGNS.map((d) => (
       <button class="dp-opt" data-design-id={d.id} aria-pressed="false">
         <span class="sw" aria-hidden="true">
