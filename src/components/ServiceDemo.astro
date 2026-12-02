@@ -1,0 +1,417 @@
+---
+// Animated "video" for each service on the Services page, in the same style as the
+// Claude blog clips: a tilted app window on light grey, slow camera drift, a moving cursor.
+// Built in HTML/CSS/JS so it is crisp, tiny and loops while on screen.
+// Timeline: elements with data-at="ms" get the class "on" at that time; data-count counts up,
+// data-type types out, and the cursor follows data-moves="ms:x,y[,c]" (c = click).
+// With JavaScript off or "reduce motion" on, the finished frame shows, still.
+interface Props { kind: 'automations' | 'dashboards' | 'apps' | 'assistants' | 'integrations' | 'security-support' }
+const { kind } = Astro.props;
+const titles: Record<Props['kind'], string> = {
+  automations: 'Inbox automation',
+  dashboards: 'Sales dashboard',
+  apps: 'Job request portal',
+  assistants: 'Staff help desk',
+  integrations: 'Connections',
+  'security-support': 'System health',
+};
+---
+<div class="sd" data-sd data-loop="10500" aria-hidden="true">
+  <div class="stage">
+  <div class="cam">
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span>{titles[kind]}</span><em>Example only</em></div>
+      <div class="bd">
+
+        {kind === 'automations' && (
+          <div class="g-auto">
+            <div class="panel">
+              <p class="lbl">Inbox</p>
+              <ul class="mails">
+                <li class="fx" data-at="200"><b class="av">KB</b><span><b>Kiwi Build Co</b><small>Invoice INV-2219 attached</small></span><em class="sd-chip pop c-blue" data-at="2600">Filed to Xero</em></li>
+                <li class="fx" data-at="350"><b class="av">SM</b><span><b>Sarah M.</b><small>Quote for office fit-out?</small></span><em class="sd-chip pop c-amber" data-at="3000">Draft ready</em></li>
+                <li class="fx" data-at="500"><b class="av">HP</b><span><b>Harbour Plumbing</b><small>Leak at site, urgent</small></span><em class="sd-chip pop c-red" data-at="3400">Ticket #4821</em></li>
+                <li class="fx" data-at="650"><b class="av">NZ</b><span><b>Supplier news</b><small>December price list</small></span><em class="sd-chip pop c-grey" data-at="3800">Archived</em></li>
+              </ul>
+            </div>
+            <div class="panel">
+              <p class="lbl">Rules</p>
+              <ul class="rules">
+                <li><span>Auto-file invoices</span><i class="tog" data-at="1300"></i></li>
+                <li><span>Draft replies to quotes</span><i class="tog" data-at="1750"></i></li>
+                <li><span>Ask me before sending</span><i class="tog" data-at="2200"></i></li>
+              </ul>
+              <div class="nt fx" data-at="4600"><b data-count="4" data-at="4600">4</b> emails handled · <b data-count="6" data-at="4600">6</b> min saved</div>
+            </div>
+          </div>
+        )}
+
+        {kind === 'dashboards' && (
+          <div class="g-dash">
+            <div class="kpi fx" data-at="150"><small>Revenue (Nov)</small><b data-count="48210" data-prefix="$" data-at="300">$48,210</b><em>▲ 12%</em></div>
+            <div class="kpi fx" data-at="300"><small>Jobs completed</small><b data-count="212" data-at="450">212</b><em>▲ 8%</em></div>
+            <div class="kpi fx" data-at="450"><small>Gross margin</small><b data-count="31" data-suffix="%" data-at="600">31%</b><em>▲ 2 pts</em></div>
+            <div class="chart panel">
+              <p class="lbl">Revenue by week</p>
+              <div class="bars">
+                {[42, 55, 48, 68, 74, 61, 86].map((h, i) => <i class="grow" style={`--h:${h}%`} data-at={String(900 + i * 140)}></i>)}
+                <em class="tip pop" data-at="3300">Week 7 · $9,840</em>
+              </div>
+            </div>
+            <div class="insight panel fx" data-at="3700"><b class="spark">AI</b><span data-type data-at="3900">Revenue is up 12% on October, led by service contracts. 3 invoices are overdue.</span></div>
+          </div>
+        )}
+
+        {kind === 'apps' && (
+          <div class="g-app">
+            <div class="panel fm">
+              <p class="lbl">New job request</p>
+              <label>Client<span class="field"><span data-type data-at="500">Ferrymead Dental</span></span></label>
+              <label>Site address<span class="field"><span data-type data-at="1500">4/36 Settlers Crescent</span></span></label>
+              <label>Job type<span class="field"><span class="fx" data-at="2600">Network upgrade</span></span></label>
+              <label>Details <em class="ai pop" data-at="3000">AI filled from email</em><span class="field tall"><span data-type data-at="3200">Replace the reception switch and add Wi-Fi to two surgery rooms. Prefers after 5pm.</span></span></label>
+              <span class="btn-sub" data-at="6300">Submit request</span>
+            </div>
+            <div class="toast pop" data-at="6700"><b>✓</b><span>Job #1186 created<small>Assigned to Sam · Tue 5:30pm</small></span></div>
+          </div>
+        )}
+
+        {kind === 'assistants' && (
+          <div class="g-chat">
+            <div class="msgs">
+              <p class="bub me fx" data-at="300"><span data-type data-at="400">How much annual leave do I get after 2 years?</span></p>
+              <p class="dots fx" data-at="2600"><i></i><i></i><i></i></p>
+              <p class="bub bot fx" data-at="3400"><span data-type data-at="3500">You get 4 weeks a year. Apply in the HR portal at least 2 weeks ahead, and your manager approves it there.</span></p>
+              <p class="srcs"><em class="sd-chip pop c-grey" data-at="6600">Leave policy.pdf</em><em class="sd-chip pop c-grey" data-at="6800">HR handbook p.12</em></p>
+            </div>
+            <div class="ask"><span>Ask about policies, products or processes…</span><b>↑</b></div>
+          </div>
+        )}
+
+        {kind === 'integrations' && (
+          <div class="g-int">
+            <svg class="links" viewBox="0 0 100 56" preserveAspectRatio="none">
+              <path class="draw" data-at="500" pathLength="100" d="M18 10 L50 22.4" />
+              <path class="draw" data-at="700" pathLength="100" d="M82 10 L50 22.4" />
+              <path class="draw" data-at="900" pathLength="100" d="M18 35 L50 22.4" />
+              <path class="draw" data-at="1100" pathLength="100" d="M82 35 L50 22.4" />
+            </svg>
+            <span class="pk p1 on-late" data-at="1700"></span><span class="pk p2 on-late" data-at="2100"></span><span class="pk p3 on-late" data-at="2500"></span><span class="pk p4 on-late" data-at="2900"></span>
+            <div class="node n1 fx" data-at="100"><b>Microsoft 365</b><em class="okc pop" data-at="1500">Connected</em></div>
+            <div class="node n2 fx" data-at="200"><b>Xero</b><em class="okc pop" data-at="1650">Connected</em></div>
+            <div class="node n3 fx" data-at="300"><b>CRM</b><em class="okc pop" data-at="1800">Connected</em></div>
+            <div class="node n4 fx" data-at="400"><b>Job system</b><em class="okc pop" data-at="1950">Connected</em></div>
+            <div class="hub pop" data-at="200"><b>✚</b><span>AI Clinic</span></div>
+            <ul class="log panel">
+              <li class="fx" data-at="3200">Xero → CRM · 3 invoices synced</li>
+              <li class="fx" data-at="4000">M365 → Jobs · 2 bookings added</li>
+              <li class="fx" data-at="4800">CRM → Xero · new client created</li>
+            </ul>
+          </div>
+        )}
+
+        {kind === 'security-support' && (
+          <div class="g-sec">
+            <div class="banner pop" data-at="3900"><b>✓</b> All systems healthy</div>
+            <ul class="checks panel">
+              <li><i class="tick" data-at="600"></i><span>Backups verified<small>Last night, 2:00am</small></span></li>
+              <li><i class="tick" data-at="1100"></i><span>Security updates installed<small>14 devices</small></span></li>
+              <li><i class="tick" data-at="1600"></i><span>Antivirus up to date<small>Managed by our team</small></span></li>
+              <li><i class="tick" data-at="2100"></i><span>Multi-factor sign-in<small>12 of 12 staff</small></span></li>
+              <li><i class="tick" data-at="2600"></i><span>AI use policy<small>Reviewed this quarter</small></span></li>
+            </ul>
+            <div class="gauge panel">
+              <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" class="ring" /><circle cx="50" cy="50" r="40" class="arc draw" data-at="700" pathLength="100" /></svg>
+              <b><span data-count="99.98" data-dec="2" data-suffix="%" data-at="700">99.98%</span><small>uptime</small></b>
+            </div>
+          </div>
+        )}
+
+      </div>
+      <i class="cur" data-moves={({
+        automations: '0:92,92;1000:88,47;1300:88,47,c;1550:88,56;1750:88,56,c;2000:88,65;2200:88,65,c;3000:60,88',
+        dashboards: '0:92,92;2600:74,60;3300:79,50;4800:60,90',
+        apps: '0:92,92;400:40,32;2300:40,62;2600:40,62,c;5800:20,90;6300:20,90,c;7200:70,92',
+        assistants: '0:90,92;1500:70,92;6000:60,70',
+        integrations: '0:92,92;1500:52,52;3000:80,86',
+        'security-support': '0:92,92;2800:30,52;4200:78,40',
+      } as Record<string, string>)[kind]}><svg viewBox="0 0 20 24"><path d="M2 1l15 13h-8l-5 7z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<style>
+  /* Stage: light grey "video" frame, 16:9 */
+  .sd {
+    --red: #c8202b; --ink: #121212; --soft: #5f6368; --line: #e7e7e7; --bg: #f3f3f2;
+    aspect-ratio: 16 / 9; width: 100%; position: relative; overflow: hidden; border-radius: 14px; background: var(--bg);
+    container-type: inline-size; color: var(--ink); isolation: isolate;
+  }
+  .sd * { box-sizing: border-box; }
+  /* Sizes are in em, scaled to the frame width (cqw resolves against .sd here) */
+  .stage { position: absolute; inset: 0; font: 400 1.75cqw/1.35 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; perspective: 140cqw; }
+  .cam { position: absolute; inset: 6% 5% -2% 8%; transform-style: preserve-3d; animation: drift 14s ease-in-out infinite alternate; }
+  @keyframes drift {
+    from { transform: rotateX(9deg) rotateY(-10deg) rotateZ(1.2deg) translate3d(0, 0, 0) scale(1); }
+    to   { transform: rotateX(6deg) rotateY(-4deg) rotateZ(0.4deg) translate3d(-3%, -2%, 0) scale(1.06); }
+  }
+  .win { position: absolute; inset: 0; background: #fafafa; border: 1px solid #e3e3e3; border-radius: 1.1em; overflow: hidden; box-shadow: 0 2.5em 5em rgba(0,0,0,.10), 0 .4em 1.2em rgba(0,0,0,.05); transition: opacity .5s ease; }
+  .bar { display: flex; align-items: center; gap: .45em; height: 2.4em; padding: 0 1.1em; background: #ececec; font-size: .78em; color: #666; }
+  .bar i { width: .8em; height: .8em; border-radius: 50%; background: #d3d3d3; }
+  .bar span { margin-left: .8em; }
+  .bar em { margin-left: auto; margin-right: 8%; font-style: normal; font-size: .9em; padding: .15em .7em; border-radius: 99px; background: #fde9e7; color: #b4473c; }
+  .bd { position: absolute; inset: 2.4em 0 0; padding: 1.2em 1.4em 1.8em; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: .8em; padding: .9em 1em; }
+  .lbl { margin: 0 0 .6em; font-size: .7em; letter-spacing: .12em; text-transform: uppercase; color: #888; }
+  .sd-chip { font-style: normal; font-size: .72em; font-weight: 600; padding: .25em .7em; border-radius: 99px; white-space: nowrap; }
+  .c-blue { background: #e7f0ff; color: #1d4fb8; } .c-amber { background: #fff1dc; color: #9a5a00; }
+  .c-red { background: var(--red); color: #fff; } .c-grey { background: #efefef; color: #555; }
+
+  /* Cursor */
+  .cur { position: absolute; left: 92%; top: 92%; width: 1.5em; z-index: 5; transition: left 1s cubic-bezier(.5,0,.2,1), top 1s cubic-bezier(.5,0,.2,1); pointer-events: none; }
+  .cur svg { width: 100%; display: block; filter: drop-shadow(0 .15em .25em rgba(0,0,0,.3)); }
+  .cur::after { content: ''; position: absolute; left: -.6em; top: -.6em; width: 1.4em; height: 1.4em; border-radius: 50%; background: rgba(200,32,43,.35); transform: scale(0); opacity: 0; }
+  .cur.click::after { animation: clk .45s ease-out; }
+  @keyframes clk { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+
+  /* Effects: hidden until "on" (only while the animation runs) */
+  .run .fx { opacity: 0; transform: translateY(.6em); transition: opacity .45s ease, transform .45s ease; }
+  .run .fx.on { opacity: 1; transform: none; }
+  .run .pop { opacity: 0; transform: scale(.6); transition: opacity .3s ease, transform .4s cubic-bezier(.3,1.6,.6,1); }
+  .run .pop.on { opacity: 1; transform: none; }
+  .tog { width: 2.4em; height: 1.35em; border-radius: 99px; background: var(--red); position: relative; flex: none; transition: background .25s ease; }
+  .tog::after { content: ''; position: absolute; top: .15em; left: calc(100% - 1.2em); width: 1.05em; height: 1.05em; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .25s ease; }
+  .run .tog:not(.on) { background: #d6d6d6; }
+  .run .tog:not(.on)::after { left: .15em; }
+  .grow { height: var(--h); transform-origin: bottom; transition: transform .6s cubic-bezier(.3,1.3,.6,1); }
+  .run .grow:not(.on) { transform: scaleY(0); }
+  .draw { stroke-dasharray: 100; stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s ease; }
+  .run .draw:not(.on) { stroke-dashoffset: 100; }
+  .tick { width: 1.4em; height: 1.4em; border-radius: 50%; flex: none; background: #1f9d55; position: relative; transition: background .25s ease, border-color .25s ease; border: 2px solid #1f9d55; }
+  .tick::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: .8em; font-weight: 800; transition: opacity .2s ease; }
+  .run .tick:not(.on) { background: transparent; border-color: #d0d0d0; }
+  .run .tick:not(.on)::after { opacity: 0; }
+
+  /* 1. Automations */
+  .g-auto { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.2em; height: 100%; }
+  .mails, .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: .55em; }
+  .mails li { display: grid; grid-template-columns: auto 1fr auto; gap: .7em; align-items: center; padding: .45em .2em; border-bottom: 1px solid #f0f0f0; }
+  .av { width: 2em; height: 2em; border-radius: 50%; display: grid; place-items: center; font-size: .72em; background: #f0f0f0; color: #555; }
+  .mails span { display: grid; min-width: 0; font-size: .9em; }
+  .mails small { color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rules li { display: flex; justify-content: space-between; align-items: center; gap: .8em; padding: .55em 0; border-bottom: 1px solid #f0f0f0; font-size: .9em; }
+  .nt { margin-top: 1em; font-size: .85em; color: var(--soft); }
+  .nt b { color: var(--ink); }
+
+  /* 2. Dashboards */
+  .g-dash { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 1fr auto; gap: .9em; height: 100%; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: .8em; padding: .7em 1em; display: grid; }
+  .kpi small { color: #888; font-size: .72em; text-transform: uppercase; letter-spacing: .08em; }
+  .kpi b { font-size: 1.7em; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi em { font-style: normal; color: #1f9d55; font-size: .75em; font-weight: 600; }
+  .chart { grid-column: 1 / -1; display: grid; grid-template-rows: auto 1fr; }
+  .bars { position: relative; display: flex; align-items: flex-end; gap: 4%; padding: 0 2%; }
+  .bars i { flex: 1; background: linear-gradient(#e0584f, var(--red)); border-radius: .35em .35em 0 0; }
+  .tip { position: absolute; right: 0; top: -.4em; font-style: normal; font-size: .75em; background: var(--ink); color: #fff; padding: .3em .7em; border-radius: .4em; }
+  .insight { grid-column: 1 / -1; display: flex; gap: .8em; align-items: center; font-size: .9em; min-height: 3.2em; }
+  .spark { flex: none; font-size: .75em; padding: .3em .6em; border-radius: .4em; background: var(--ink); color: #fff; }
+
+  /* 3. Apps */
+  .g-app { position: relative; height: 100%; }
+  .fm { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: .7em 1em; align-content: start; }
+  .fm .lbl { grid-column: 1 / -1; }
+  .fm label { display: grid; gap: .3em; font-size: .78em; color: #666; }
+  .fm label:nth-of-type(4) { grid-column: 1 / -1; }
+  .field { display: block; min-height: 2.2em; padding: .5em .7em; border: 1px solid #ddd; border-radius: .5em; background: #fff; color: var(--ink); font-size: 1.15em; }
+  .field.tall { min-height: 4.2em; }
+  .ai { font-style: normal; margin-left: .5em; font-size: .9em; padding: .1em .6em; border-radius: 99px; background: #fde9e7; color: var(--red); font-weight: 600; }
+  .btn-sub { justify-self: start; padding: .6em 1.4em; border-radius: .6em; background: var(--red); color: #fff; font-weight: 600; font-size: .85em; transition: background .2s ease, transform .15s ease; }
+  .btn-sub.on { background: #1f9d55; transform: scale(.96); }
+  .toast { position: absolute; right: 1em; bottom: 1.2em; display: flex; gap: .8em; align-items: center; padding: .8em 1.1em; border-radius: .8em; background: var(--ink); color: #fff; box-shadow: 0 1em 2em rgba(0,0,0,.2); }
+  .toast > b { width: 1.6em; height: 1.6em; border-radius: 50%; background: #1f9d55; display: grid; place-items: center; font-size: .85em; }
+  .toast span { display: grid; font-weight: 600; font-size: .9em; }
+  .toast small { font-weight: 400; color: #bbb; }
+
+  /* 4. Assistants */
+  .g-chat { height: 100%; display: grid; grid-template-rows: 1fr auto; gap: .8em; }
+  .msgs { display: flex; flex-direction: column; gap: .7em; justify-content: flex-start; }
+  .bub { margin: 0; max-width: 72%; padding: .7em 1em; border-radius: 1em; font-size: .95em; }
+  .me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: .3em; }
+  .bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: .3em; }
+  .dots { margin: 0; align-self: flex-start; display: flex; gap: .3em; padding: .7em 1em; background: #fff; border: 1px solid var(--line); border-radius: 1em; }
+  .dots i { width: .5em; height: .5em; border-radius: 50%; background: #aaa; animation: bob 1s ease-in-out infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bob { 50% { transform: translateY(-.3em); opacity: .5; } }
+  .run .dots.gone, .sd:not(.run) .dots { display: none; }
+  .srcs { margin: 0; display: flex; gap: .5em; }
+  .ask { display: flex; justify-content: space-between; align-items: center; padding: .7em 1em; border: 1px solid #ddd; border-radius: .8em; background: #fff; color: #999; font-size: .85em; }
+  .ask b { width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; }
+
+  /* 5. Integrations */
+  .g-int { position: relative; height: 100%; }
+  .links { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .links path { fill: none; stroke: #d9b3b0; stroke-width: .5; vector-effect: non-scaling-stroke; stroke-width: 2; }
+  .node { position: absolute; width: 26%; transform: translate(-50%, -50%); background: #fff; border: 1px solid var(--line); border-radius: .8em; padding: .6em .8em; display: grid; gap: .3em; justify-items: start; box-shadow: 0 .4em 1em rgba(0,0,0,.05); }
+  .run .node.fx { transform: translate(-50%, -40%); }
+  .run .node.fx.on { transform: translate(-50%, -50%); }
+  .node b { font-size: .9em; }
+  .n1 { left: 18%; top: 18%; } .n2 { left: 82%; top: 18%; } .n3 { left: 18%; top: 62%; } .n4 { left: 82%; top: 62%; }
+  .okc { font-style: normal; font-size: .68em; font-weight: 600; color: #1f9d55; }
+  .okc::before { content: '● '; }
+  .hub { position: absolute; left: 50%; top: 40%; translate: -50% -50%; display: grid; justify-items: center; gap: .2em; padding: .8em 1.2em; background: var(--ink); color: #fff; border-radius: 1em; font-size: .9em; font-weight: 600; box-shadow: 0 0 0 .5em rgba(200,32,43,.12); }
+  .hub b { color: var(--red); font-size: 1.4em; line-height: 1; }
+  .pk { position: absolute; width: .7em; height: .7em; margin: -.35em 0 0 -.35em; border-radius: 50%; background: var(--red); box-shadow: 0 0 .6em rgba(200,32,43,.6); opacity: 0; }
+  .pk.on { opacity: 1; }
+  .p1.on { animation: m1 1.6s ease-in-out infinite; } .p2.on { animation: m2 1.6s ease-in-out infinite; }
+  .p3.on { animation: m3 1.6s ease-in-out infinite; } .p4.on { animation: m4 1.6s ease-in-out infinite; }
+  @keyframes m1 { from { left: 18%; top: 18%; } to { left: 50%; top: 40%; } }
+  @keyframes m2 { from { left: 50%; top: 40%; } to { left: 82%; top: 18%; } }
+  @keyframes m3 { from { left: 18%; top: 62%; } to { left: 50%; top: 40%; } }
+  @keyframes m4 { from { left: 50%; top: 40%; } to { left: 82%; top: 62%; } }
+  .log { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 70%; list-style: none; margin: 0; padding: .5em .8em; display: grid; gap: .2em; font-size: .68em; color: var(--soft); }
+  .log li::before { content: '✓ '; color: #1f9d55; font-weight: 700; }
+
+  /* 6. Security & support */
+  .g-sec { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto 1fr; gap: .9em 1.2em; height: 100%; }
+  .banner { grid-column: 1 / -1; display: flex; align-items: center; gap: .6em; padding: .6em 1em; border-radius: .7em; background: #e8f6ee; color: #17733f; font-weight: 600; font-size: .95em; }
+  .banner b { width: 1.5em; height: 1.5em; border-radius: 50%; display: grid; place-items: center; background: #1f9d55; color: #fff; font-size: .8em; }
+  .run .banner:not(.on) { visibility: visible; }
+  .checks { list-style: none; margin: 0; display: grid; gap: .35em; align-content: start; }
+  .checks li { display: flex; align-items: center; gap: .8em; padding: .3em 0; border-bottom: 1px solid #f2f2f2; }
+  .checks span { display: grid; font-size: .88em; }
+  .checks small { color: var(--soft); font-size: .85em; }
+  .gauge { position: relative; display: grid; place-items: center; }
+  .gauge svg { width: 78%; transform: rotate(-90deg); }
+  .ring, .arc { fill: none; stroke-width: 9; }
+  .ring { stroke: #eee; }
+  .arc { stroke: #1f9d55; stroke-linecap: round; }
+  .gauge > b { position: absolute; display: grid; justify-items: center; font-size: 1.35em; font-variant-numeric: tabular-nums; }
+  .gauge small { font-size: .55em; font-weight: 400; color: var(--soft); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cam { animation: none; transform: rotateX(6deg) rotateY(-6deg); }
+    .cur { display: none; }
+  }
+</style>
+
+<script>
+  // Plays each service demo on a loop while it's on screen.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-sd]').forEach((sd) => {
+    if (reduce) return; // finished frame stays as rendered
+    const loop = Number(sd.dataset.loop) || 10000;
+    const timed = [...sd.querySelectorAll<HTMLElement>('[data-at]')];
+    const cur = sd.querySelector<HTMLElement>('.cur');
+    const win = sd.querySelector<HTMLElement>('.win');
+    const dots = sd.querySelector<HTMLElement>('.dots');
+    let jobs: number[] = [];
+    let visible = false;
+    let running = false;
+
+    // Remember final text for counters and typed text
+    sd.querySelectorAll<HTMLElement>('[data-type]').forEach((el) => (el.dataset.full = el.textContent || ''));
+
+    const later = (ms: number, fn: () => void) => jobs.push(window.setTimeout(fn, ms));
+    const stop = () => { jobs.forEach(clearTimeout); jobs = []; running = false; };
+
+    const fmt = (el: HTMLElement, v: number) => {
+      const dec = Number(el.dataset.dec || 0);
+      const n = dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-NZ');
+      return (el.dataset.prefix || '') + n + (el.dataset.suffix || '');
+    };
+
+    const reset = () => {
+      timed.forEach((el) => el.classList.remove('on'));
+      dots?.classList.remove('gone');
+      sd.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => (el.textContent = fmt(el, 0)));
+      sd.querySelectorAll<HTMLElement>('[data-type]').forEach((el) => {
+        const full = el.dataset.full || '';
+        const shown = document.createElement('span');
+        const ghost = document.createElement('span');
+        ghost.style.visibility = 'hidden';
+        ghost.textContent = full;
+        el.replaceChildren(shown, ghost);
+      });
+    };
+
+    const run = () => {
+      stop();
+      running = true;
+      sd.classList.add('run');
+      reset();
+      if (win) win.style.opacity = '1';
+
+      timed.forEach((el) => {
+        const at = Number(el.dataset.at) || 0;
+        if (el.hasAttribute('data-count')) {
+          later(at, () => {
+            const end = Number(el.dataset.count);
+            const t0 = performance.now();
+            const tick = (now: number) => {
+              const p = Math.min(1, (now - t0) / 1200);
+              el.textContent = fmt(el, end * (1 - Math.pow(1 - p, 3)));
+              if (p < 1 && running) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          });
+        } else if (el.hasAttribute('data-type')) {
+          later(at, () => {
+            const full = el.dataset.full || '';
+            const [shown, ghost] = el.children as unknown as HTMLElement[];
+            let i = 0;
+            const step = () => {
+              i++;
+              shown.textContent = full.slice(0, i);
+              ghost.textContent = full.slice(i);
+              if (i < full.length) later(18 + Math.random() * 30, step);
+            };
+            step();
+          });
+        } else {
+          later(at, () => el.classList.add('on'));
+        }
+      });
+
+      // Typing dots disappear when the answer arrives
+      if (dots) {
+        const answer = sd.querySelector<HTMLElement>('.bot');
+        if (answer) later(Number(answer.dataset.at) || 0, () => dots.classList.add('gone'));
+      }
+
+      // Cursor path
+      if (cur) {
+        (cur.dataset.moves || '').split(';').filter(Boolean).forEach((m) => {
+          const [t, pos] = m.split(':');
+          const [x, y, c] = pos.split(',');
+          later(Number(t), () => {
+            if (c) {
+              cur.classList.remove('click');
+              void cur.offsetWidth;
+              cur.classList.add('click');
+            } else {
+              cur.style.left = x + '%';
+              cur.style.top = y + '%';
+            }
+          });
+        });
+      }
+
+      // Fade out, then loop
+      later(loop - 600, () => { if (win) win.style.opacity = '0'; });
+      later(loop, () => { if (visible) run(); });
+    };
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting;
+        if (visible && !running) run();
+        else if (!visible) {
+          stop();
+          if (win) win.style.opacity = '1';
+        }
+      }, { threshold: 0.35 }).observe(sd);
+    }
+  });
+</script>
