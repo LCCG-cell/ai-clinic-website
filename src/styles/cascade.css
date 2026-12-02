@@ -18,46 +18,11 @@
   :root:root:root [data-cascade] > .cascade { position: sticky; top: var(--stick, calc(92px + var(--i, 0) * 16px)); }
 }
 
-/* ── Phones: swipeable fanned deck (behaviour in cascade.ts) ── */
-.deck-nav { display: none; }
+/* Phones: the same stacking cascade. Panes taller than the screen stick once their bottom is in
+   view (see place() in cascade.ts), then the next pane slides up over them. */
 @media (max-width: 640px) {
-  :root:root:root [data-cascade] {
-    display: flex !important; align-items: stretch; gap: 12px; position: relative;
-    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-    scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    /* Snapping is done in cascade.ts: native scroll-snap would use the fanned (transformed) positions */
-    margin: 0 -18px !important; padding: 10px 7vw 14px !important;
-  }
-  :root:root:root [data-cascade]::-webkit-scrollbar { display: none; }
-  :root:root:root [data-cascade] > .cascade {
-    flex: 0 0 86vw; min-width: 0; margin: 0; position: relative; top: auto;
-    transform-origin: 50% 50%; transition: none; will-change: transform, opacity;
-  }
-  :root:root:root [data-cascade] > .cascade[hidden] { display: none; }
-
-  :root:root:root .deck-nav {
-    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
-    margin: 4px 18px 0; position: relative;
-  }
-  .deck-nav button {
-    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-    font: 600 1.5rem/1 system-ui, sans-serif; color: var(--brand); background: var(--surface, #fff);
-    border: 1.5px solid var(--brand); padding: 0 0 3px;
-  }
-  .deck-nav button:disabled { opacity: .3; cursor: default; }
-  .deck-mid { display: grid; justify-items: center; gap: 6px; }
-  .deck-count { font-size: .85rem; font-weight: 600; color: var(--ink-2, #333); font-variant-numeric: tabular-nums; }
-  .deck-dots { display: flex; gap: 6px; }
-  .deck-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line, #ccc); transition: width .25s ease, background .25s ease; }
-  .deck-dots i.on { width: 20px; background: var(--brand); }
-  .deck-hint {
-    grid-column: 1 / -1; justify-self: center; pointer-events: none; margin-top: -4px;
-    font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--muted, #6c707a);
-    white-space: nowrap; transition: opacity .4s ease; animation: deck-nudge 1.6s ease-in-out 3;
-  }
-  .deck-hint::after { content: ' →'; }
-  .deck-nav.swiped .deck-hint { opacity: 0; }
-  @keyframes deck-nudge { 50% { transform: translateX(8px); } }
+  :root:root:root [data-cascade]:has(> .cascade) { gap: 28px; padding-bottom: 28px; }
+  :root:root:root [data-cascade] > .cascade { position: sticky; top: var(--stick, calc(80px + var(--i, 0) * 10px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

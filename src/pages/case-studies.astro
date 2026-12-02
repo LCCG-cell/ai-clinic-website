@@ -26,7 +26,7 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
   </section>
 
   <section class="section" style="padding-top: 24px">
-    <div class="container list" data-cascade data-deck-label="case study">
+    <div class="container list" data-cascade>
       {CASE_STUDIES.map((c, i) => (
         <article id={c.slug} class="card study cascade" data-industry={c.industry} style={`--i:${i}`}>
           <div class="top">
@@ -90,6 +90,8 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
       study?.classList.toggle('open', open);
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = open ? 'Show less' : 'Read the full story';
+      // The card changed height, so the cascade recalculates where it sticks
+      document.querySelector('[data-cascade]')?.dispatchEvent(new Event('cascade:refresh'));
     }),
   );
 
