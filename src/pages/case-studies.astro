@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import { CASE_STUDIES } from '../data/case-studies';
 import { SERVICES } from '../data/services';
+import ServiceDemo from '../components/ServiceDemo.astro';
+import '../styles/cascade.css';
 
 const serviceName = (slug: string) => SERVICES.find((s) => s.slug === slug)?.title ?? slug;
 const anyExamples = CASE_STUDIES.some((c) => c.example);
@@ -24,9 +26,10 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
   </section>
 
   <section class="section" style="padding-top: 24px">
-    <div class="container list">
-      {CASE_STUDIES.map((c) => (
-        <article id={c.slug} class="card study" data-industry={c.industry}>
+    <div class="container list" data-cascade>
+      {CASE_STUDIES.map((c, i) => (
+        <article id={c.slug} class="card study cascade" data-industry={c.industry} style={`--i:${i}`}>
+          <div class="top">
           <header>
             <div class="meta">
               <span>{c.client}</span>·<span>{c.location}</span>·<span>{c.size}</span>
@@ -34,6 +37,8 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
             <h2>{c.title}</h2>
             <p class="lead">{c.summary}</p>
           </header>
+          <div class="demo"><ServiceDemo kind={`cs-${c.slug}` as any} /></div>
+          </div>
 
           <div class="results">
             {c.results.map((r) => (
@@ -71,6 +76,9 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
 </Base>
 
 <script>
+  import { initCascade } from '../scripts/cascade';
+  initCascade();
+
   const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
   const studies = document.querySelectorAll<HTMLElement>('.study');
   chips.forEach((chip) =>
@@ -82,6 +90,7 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
         c.setAttribute('aria-pressed', String(on));
       });
       studies.forEach((s) => (s.hidden = f !== 'all' && s.dataset.industry !== f));
+      document.querySelector('[data-cascade]')?.dispatchEvent(new Event('cascade:refresh'));
     }),
   );
 </script>
@@ -100,6 +109,15 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
   .study { display: grid; gap: 26px; scroll-margin-top: 90px; padding: clamp(24px, 4vw, 40px); }
   .study[hidden] { display: none; }
   .meta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
+  .study:nth-child(even) .demo { order: -1; }
+  .demo { min-width: 0; }
+  @media (max-width: 860px) {
+    .top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .study:nth-child(even) .demo { order: 0; }
+  }
+  /* Console styles the case-study header directly; keep its spacing now the header sits in .top */
+  :global(:root[data-design='console'] .list .study > .top) { padding-top: 26px; padding-bottom: 24px; }
   .study h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
   .study .lead { font-size: 1.05rem; margin: 0; max-width: 70ch; }
 

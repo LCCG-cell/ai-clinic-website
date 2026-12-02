@@ -1,0 +1,23 @@
+/* Cascade effect for card lists (Services, Case Studies). Behaviour: src/scripts/cascade.ts.
+   Selectors start with ":root:root:root" so they outrank each theme's own card rules. */
+
+:root:root:root [data-cascade] > .cascade {
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--enter, 0) * 48px)) scale(calc(1 - var(--cover, 0) * 0.06));
+  opacity: calc(1 - var(--enter, 0));
+  filter: brightness(calc(1 - var(--cover, 0) * 0.12));
+  will-change: transform;
+}
+:root:root:root [data-cascade] > .cascade.pending { --enter: 1; }
+:root:root:root [data-cascade] > .cascade.entered { transition: transform .7s cubic-bezier(.2, .7, .2, 1), opacity .7s ease; }
+:root:root:root [data-cascade] > .cascade.entered.settled { transition: none; }
+:root:root:root [data-cascade] > .cascade.buried .cam { animation-play-state: paused; }
+
+@media (min-width: 861px) and (min-height: 700px) {
+  :root:root:root [data-cascade]:has(> .cascade) { gap: 40px; padding-bottom: 40px; }
+  :root:root:root [data-cascade] > .cascade { position: sticky; top: var(--stick, calc(92px + var(--i, 0) * 16px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root [data-cascade] > .cascade { transform: none !important; opacity: 1 !important; filter: none !important; transition: none !important; }
+}
