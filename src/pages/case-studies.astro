@@ -26,7 +26,7 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
   </section>
 
   <section class="section" style="padding-top: 24px">
-    <div class="container list" data-cascade>
+    <div class="container list" data-cascade data-deck-label="case study">
       {CASE_STUDIES.map((c, i) => (
         <article id={c.slug} class="card study cascade" data-industry={c.industry} style={`--i:${i}`}>
           <div class="top">
