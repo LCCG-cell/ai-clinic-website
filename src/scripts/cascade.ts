@@ -128,13 +128,16 @@ function initDeck(list: HTMLElement, phone: MediaQueryList, reduce: boolean) {
   };
 
   const centreOf = (c: HTMLElement) => c.offsetLeft + c.offsetWidth / 2;
+  let movingUntil = 0; // while an arrow/snap move animates, don't let the swipe-settle logic interrupt it
   const goTo = (i: number, smooth = true) => {
     const cards = shown();
     const c = cards[Math.max(0, Math.min(cards.length - 1, i))];
     if (!c) return;
+    const animate = smooth && !reduce;
     startIndex = cards.indexOf(c);
     startLeft = centreOf(c) - list.clientWidth / 2;
-    list.scrollTo({ left: centreOf(c) - list.clientWidth / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    movingUntil = animate ? performance.now() + 900 : 0;
+    list.scrollTo({ left: startLeft, behavior: animate ? 'smooth' : 'auto' });
   };
 
   let ticking = false;
@@ -176,6 +179,10 @@ function initDeck(list: HTMLElement, phone: MediaQueryList, reduce: boolean) {
   let settle: number | undefined;
   const snap = () => {
     if (touching || !phone.matches) return;
+    if (performance.now() < movingUntil && Math.abs(list.scrollLeft - startLeft) > 2) {
+      settle = window.setTimeout(snap, 150); // still on its way: check again shortly
+      return;
+    }
     const nearest = (() => {
       const mid = list.scrollLeft + list.clientWidth / 2;
       let best = 0, dist = Infinity;
@@ -189,7 +196,7 @@ function initDeck(list: HTMLElement, phone: MediaQueryList, reduce: boolean) {
     startIndex = target;
     startLeft = c ? centreOf(c) - list.clientWidth / 2 : list.scrollLeft;
   };
-  list.addEventListener('touchstart', () => { touching = true; clearTimeout(settle); startIndex = current; startLeft = list.scrollLeft; }, { passive: true });
+  list.addEventListener('touchstart', () => { touching = true; movingUntil = 0; clearTimeout(settle); startIndex = current; startLeft = list.scrollLeft; }, { passive: true });
   list.addEventListener('touchend', () => { touching = false; clearTimeout(settle); settle = window.setTimeout(snap, 120); }, { passive: true });
 
   const onScroll = () => {
@@ -199,7 +206,8 @@ function initDeck(list: HTMLElement, phone: MediaQueryList, reduce: boolean) {
     settle = window.setTimeout(snap, 140);
   };
 
-  const step = (by: number) => goTo(current + by);
+  // Arrows count from where the deck is heading, so quick double taps move two cards
+  const step = (by: number) => goTo((performance.now() < movingUntil ? startIndex : current) + by);
   prev.addEventListener('click', () => step(-1));
   next.addEventListener('click', () => step(1));
   list.addEventListener('scroll', onScroll, { passive: true });
@@ -221,4 +229,8 @@ function initDeck(list: HTMLElement, phone: MediaQueryList, reduce: boolean) {
   buildDots();
   update();
   requestAnimationFrame(() => { openHash(); update(); });
+  // The browser's own jump to #card can run after this script on a slow load; re-apply once loaded
+  const reapply = () => { openHash(); setTimeout(openHash, 400); };
+  if (document.readyState === 'complete') setTimeout(openHash, 400);
+  else window.addEventListener('load', reapply, { once: true });
 }
