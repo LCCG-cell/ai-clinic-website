@@ -136,7 +136,7 @@ function initDeck(list: HTMLElement, phone: MediaQueryList, reduce: boolean) {
     const animate = smooth && !reduce;
     startIndex = cards.indexOf(c);
     startLeft = centreOf(c) - list.clientWidth / 2;
-    movingUntil = animate ? performance.now() + 900 : 0;
+    movingUntil = animate ? performance.now() + 2500 : 0; // generous: slow phones can take a while
     list.scrollTo({ left: startLeft, behavior: animate ? 'smooth' : 'auto' });
   };
 
