@@ -1,0 +1,157 @@
+/* ─────────────────────────────────────────────────────────────
+   Phone layout polish. EVERYTHING here is inside a max-width media
+   query, so the desktop and tablet layouts are unaffected.
+   Mostly for the Classic design (the default); a few shared rules
+   (Theme button, case-study "Read the full story") apply to all designs.
+   ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  /* ── Shared: the Theme picker shrinks to a small icon button ── */
+  :root:root:root .dp { left: 12px; bottom: 12px; }
+  :root:root:root .dp .dp-toggle { padding: 9px; gap: 0; box-shadow: 2px 2px 0 #111; }
+  :root:root:root .dp .dp-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ── Shared: case studies fold the long story behind a button ── */
+  :root:root:root .study:not(.open) > .body { display: none; }
+  :root:root:root .study > .more-btn {
+    justify-self: start; align-items: center; gap: 6px; padding: 8px 14px; cursor: pointer;
+    font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--brand); background: transparent;
+    border: 1.5px solid var(--brand); border-radius: var(--pill, 999px);
+  }
+  :root:root:root .study > .more-btn::after { content: '▾'; font-size: 0.8em; }
+  :root:root:root .study.open > .more-btn::after { content: '▴'; }
+
+  /* ── Classic: base type and spacing ── */
+  :root:root:root[data-design='classic'] body { font-size: 16px; line-height: 1.6; }
+  :root:root:root[data-design='classic'] .container { padding-left: 18px; padding-right: 18px; }
+  :root:root:root[data-design='classic'] h1 { font-size: 2.05rem; line-height: 1.12; }
+  :root:root:root[data-design='classic'] h2 { font-size: 1.5rem; line-height: 1.2; }
+  :root:root:root[data-design='classic'] h3 { font-size: 1.08rem; }
+  :root:root:root[data-design='classic'] .lead { font-size: 1.02rem; line-height: 1.55; }
+  :root:root:root[data-design='classic'] .eyebrow { font-size: 0.72rem; margin-bottom: 10px; }
+  :root:root:root[data-design='classic'] .section { padding: 44px 0; }
+  :root:root:root[data-design='classic'] .section-head { margin-bottom: 22px; }
+  :root:root:root[data-design='classic'] .page-hero { padding: 36px 0 20px; }
+  :root:root:root[data-design='classic'] .card { padding: 20px; }
+  :root:root:root[data-design='classic'] .btn { padding: 12px 18px; font-size: 0.95rem; }
+  :root:root:root[data-design='classic'] .cta-band { padding: 24px 20px; gap: 16px; }
+  :root:root:root[data-design='classic'] .cta-band h2 { font-size: 1.35rem; }
+  :root:root:root[data-design='classic'] .cta-band p { font-size: 0.95rem; }
+  :root:root:root[data-design='classic'] .cta-band .btn { width: 100%; justify-content: center; }
+
+  /* Swipeable rows: cards sit side by side and scroll sideways */
+  :root:root:root[data-design='classic'] .m-swipe {
+    display: flex !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin: 0 -18px; padding: 4px 18px 14px; scroll-padding: 0 18px; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  :root:root:root[data-design='classic'] .m-swipe::-webkit-scrollbar { display: none; }
+  :root:root:root[data-design='classic'] .m-swipe > * { flex: 0 0 84%; scroll-snap-align: start; min-width: 0; }
+
+  /* ── Classic home ── */
+  :root:root:root[data-design='classic'] .classic-home .hero { padding: 28px 0 36px; }
+  :root:root:root[data-design='classic'] .classic-home .hero-grid { gap: 28px; }
+  :root:root:root[data-design='classic'] .classic-home .actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 20px 0 18px; }
+  :root:root:root[data-design='classic'] .classic-home .actions .btn { justify-content: center; }
+  :root:root:root[data-design='classic'] .classic-home .trust { font-size: 0.84rem; gap: 4px 14px; }
+
+  :root:root:root[data-design='classic'] .classic-home .grid-3 { display: flex; }
+  :root:root:root[data-design='classic'] .classic-home .service .icon { width: 40px; height: 40px; margin-bottom: 12px; }
+  :root:root:root[data-design='classic'] .classic-home .service p { font-size: 0.92rem; }
+  :root:root:root[data-design='classic'] .classic-home .also { margin-top: 14px; font-size: 0.88rem; }
+
+  :root:root:root[data-design='classic'] .classic-home .head-row { margin-bottom: 18px; align-items: end; flex-wrap: nowrap; }
+  :root:root:root[data-design='classic'] .classic-home .head-row .btn { padding: 8px 14px; font-size: 0.85rem; white-space: nowrap; }
+
+  :root:root:root[data-design='classic'] .classic-home .steps { grid-template-columns: 1fr 1fr; gap: 10px; }
+  :root:root:root[data-design='classic'] .classic-home .steps .card { padding: 14px; }
+  :root:root:root[data-design='classic'] .classic-home .steps .num { font-size: 1.35rem; margin-bottom: 2px; }
+  :root:root:root[data-design='classic'] .classic-home .steps h3 { font-size: 0.98rem; margin-bottom: 4px; }
+  :root:root:root[data-design='classic'] .classic-home .steps p { font-size: 0.84rem; line-height: 1.45; }
+
+  :root:root:root[data-design='classic'] .classic-home .why { gap: 18px; }
+  :root:root:root[data-design='classic'] .classic-home .chips li { font-size: 0.76rem; padding: 3px 10px; }
+  :root:root:root[data-design='classic'] .classic-home .checks { gap: 10px; }
+  :root:root:root[data-design='classic'] .classic-home .checks li { padding: 12px 14px 12px 44px; font-size: 0.93rem; line-height: 1.5; }
+  :root:root:root[data-design='classic'] .classic-home .checks li::before { left: 13px; top: 12px; }
+
+  /* Animated hero card: give the small tiles room */
+  :root:root:root[data-design='classic'] .hero-art .demo { padding: 14px; gap: 12px; }
+  :root:root:root[data-design='classic'] .hero-art .demo .kpis { gap: 6px; }
+  :root:root:root[data-design='classic'] .hero-art .demo .kpis div { padding: 8px 9px; }
+  :root:root:root[data-design='classic'] .hero-art .demo .kpis small { font-size: 0.66rem; line-height: 1.3; }
+  :root:root:root[data-design='classic'] .hero-art .demo .kpis b { font-size: 1.15rem; }
+  :root:root:root[data-design='classic'] .hero-art .demo .kpis em { font-size: 0.66rem; }
+  :root:root:root[data-design='classic'] .hero-art .demo .feed { font-size: 0.82rem; }
+  :root:root:root[data-design='classic'] .hero-art .demo .mail li,
+  :root:root:root[data-design='classic'] .hero-art .demo .lines li,
+  :root:root:root[data-design='classic'] .hero-art .demo .inv li { padding: 8px 10px; font-size: 0.8rem; }
+
+  /* Blog cards: shorter picture, description trimmed to 3 lines */
+  :root:root:root[data-design='classic'] .post-card .media { aspect-ratio: 2 / 1; }
+  :root:root:root[data-design='classic'] .post-card .body { padding: 16px 18px 18px; }
+  :root:root:root[data-design='classic'] .post-card h3 { font-size: 1.05rem; }
+  :root:root:root[data-design='classic'] .post-card .desc { font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  :root:root:root[data-design='classic'] .post-card .meta { font-size: 0.78rem; }
+
+  /* ── Services page ── */
+  :root:root:root[data-design='classic'] .svc { padding: 18px; gap: 14px; }
+  :root:root:root[data-design='classic'] .svc .txt { gap: 10px; }
+  :root:root:root[data-design='classic'] .svc h2 { font-size: 1.3rem; }
+  :root:root:root[data-design='classic'] .svc .lead { font-size: 0.97rem; }
+  :root:root:root[data-design='classic'] .svc .txt li { font-size: 0.92rem; line-height: 1.5; padding-left: 24px; }
+  :root:root:root[data-design='classic'] .svc .txt ul { gap: 8px; }
+
+  /* ── Case studies ── */
+  :root:root:root[data-design='classic'] .filters { flex-wrap: nowrap; overflow-x: auto; margin: 18px -18px 0; padding: 0 18px 6px; scrollbar-width: none; }
+  :root:root:root[data-design='classic'] .filters::-webkit-scrollbar { display: none; }
+  :root:root:root[data-design='classic'] .filters .chip { flex: none; font-size: 0.82rem; padding: 6px 12px; }
+  :root:root:root[data-design='classic'] .page-hero .note { font-size: 0.8rem; }
+  :root:root:root[data-design='classic'] .study { padding: 18px; gap: 16px; }
+  :root:root:root[data-design='classic'] .study .top { gap: 14px; }
+  :root:root:root[data-design='classic'] .study .meta { font-size: 0.78rem; margin-bottom: 6px; }
+  :root:root:root[data-design='classic'] .study h2 { font-size: 1.3rem; }
+  :root:root:root[data-design='classic'] .study .lead { font-size: 0.97rem; }
+  :root:root:root[data-design='classic'] .study .results { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  :root:root:root[data-design='classic'] .study .result { padding: 10px 8px; }
+  :root:root:root[data-design='classic'] .study .result b { font-size: 1.1rem; }
+  :root:root:root[data-design='classic'] .study .result small { font-size: 0.7rem; line-height: 1.3; }
+  :root:root:root[data-design='classic'] .study .body p { font-size: 0.93rem; line-height: 1.55; }
+  :root:root:root[data-design='classic'] .study > footer { padding-top: 14px; gap: 8px; }
+  :root:root:root[data-design='classic'] .study .tag { font-size: 0.72rem; }
+  :root:root:root[data-design='classic'] .study .tools { font-size: 0.78rem; }
+
+  /* ── About ── */
+  :root:root:root[data-design='classic'] .mission { font-size: 1rem; }
+  :root:root:root[data-design='classic'] .values { gap: 10px; grid-template-columns: 1fr 1fr; }
+  :root:root:root[data-design='classic'] .values .card { padding: 14px; }
+  :root:root:root[data-design='classic'] .values h3 { font-size: 0.98rem; margin-bottom: 4px; }
+  :root:root:root[data-design='classic'] .values p { font-size: 0.84rem; line-height: 1.45; }
+
+  /* ── Contact ── */
+  :root:root:root[data-design='classic'] .layout { gap: 16px; }
+  :root:root:root[data-design='classic'] .form { gap: 12px; }
+  :root:root:root[data-design='classic'] .form input,
+  :root:root:root[data-design='classic'] .form select,
+  :root:root:root[data-design='classic'] .form textarea { padding: 10px 12px; font-size: 16px; } /* 16px stops iPhone zooming in */
+  :root:root:root[data-design='classic'] .form .btn { justify-self: stretch; justify-content: center; }
+  :root:root:root[data-design='classic'] .side { gap: 14px; }
+  :root:root:root[data-design='classic'] .side .big { font-size: 1.4rem; }
+
+  /* ── Blog post ── */
+  :root:root:root[data-design='classic'] .prose { font-size: 1rem; line-height: 1.65; }
+  :root:root:root[data-design='classic'] .prose h2 { font-size: 1.35rem; }
+
+  /* ── Footer ── */
+  :root:root:root[data-design='classic'] .site-footer { padding: 36px 0 90px; margin-top: 0; }
+  :root:root:root[data-design='classic'] .site-footer .cols { grid-template-columns: 1fr 1fr; gap: 22px 16px; }
+  :root:root:root[data-design='classic'] .site-footer .cols > div:first-child { grid-column: 1 / -1; }
+  :root:root:root[data-design='classic'] .site-footer ul { gap: 6px; font-size: 0.92rem; }
+  :root:root:root[data-design='classic'] .site-footer .legal { margin-top: 24px; }
+}
+
+/* The "Read the full story" button only exists on phones */
+.m-only { display: none; }
+@media (max-width: 640px) {
+  :root:root:root .m-only { display: inline-flex; }
+}

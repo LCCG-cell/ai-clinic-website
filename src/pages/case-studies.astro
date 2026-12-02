@@ -46,7 +46,10 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
             ))}
           </div>
 
-          <div class="body">
+          {/* Phones only: the story below is folded until this is tapped (see src/styles/mobile.css) */}
+          <button type="button" class="more-btn m-only" aria-expanded="false" aria-controls={`${c.slug}-story`}>Read the full story</button>
+
+          <div class="body" id={`${c.slug}-story`}>
             <div><h3>The challenge</h3><p>{c.challenge}</p></div>
             <div><h3>What we built</h3><p>{c.solution}</p></div>
           </div>
@@ -78,6 +81,17 @@ const industries = [...new Set(CASE_STUDIES.map((c) => c.industry))];
 <script>
   import { initCascade } from '../scripts/cascade';
   initCascade();
+
+  // Phones: "Read the full story" unfolds the challenge / what we built text
+  document.querySelectorAll<HTMLButtonElement>('.more-btn').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const study = btn.closest<HTMLElement>('.study');
+      const open = !study?.classList.contains('open');
+      study?.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Show less' : 'Read the full story';
+    }),
+  );
 
   const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
   const studies = document.querySelectorAll<HTMLElement>('.study');

@@ -49,7 +49,7 @@ const steps = [
           </div>
           <a class="btn btn-ghost" href="/blog/">All articles →</a>
         </div>
-        <div class="grid grid-3">{latest.map((p) => <PostCard post={p} />)}</div>
+        <div class="grid grid-3 m-swipe">{latest.map((p) => <PostCard post={p} />)}</div>
       </div>
     </section>
   )}
@@ -60,7 +60,7 @@ const steps = [
         <span class="eyebrow">What we build</span>
         <h2>AI that does real work in your business</h2>
       </div>
-      <div class="grid grid-3">
+      <div class="grid grid-3 m-swipe">
         {core.map((s) => (
           <a class="card service" href={`/services/#${s.slug}`}>
             <Icon d={s.icon} />
