@@ -11,28 +11,24 @@ const { posts: latest = [] } = Astro.props;
 const core = SERVICES.filter((s) => s.core);
 
 const steps = [
-  { n: '01', t: 'Consultation', d: 'We learn how your business runs and where time and money are being lost.' },
-  { n: '02', t: 'Scope & quote', d: 'A clear plan with a fixed price and the result you can expect.' },
-  { n: '03', t: 'Build & test', d: 'We build it, test it with your team and refine it until it fits.' },
-  { n: '04', t: 'Support', d: 'We host, monitor and improve it, and we’re a phone call away.' },
+  { n: '1', t: 'A chat', d: 'Tell us what eats up your week. We’ll ask a lot of questions and take notes.' },
+  { n: '2', t: 'A plan and a price', d: 'A plain-English plan with a fixed price. If AI isn’t the right fix, we’ll say so.' },
+  { n: '3', t: 'We build it', d: 'We build it, try it with your team and adjust it until it fits how you work.' },
+  { n: '4', t: 'We stick around', d: 'We host it, keep an eye on it and improve it. Same phone number, same people.' },
 ];
 ---
 <div class="classic-home">
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow">AI development · Christchurch, NZ</span>
-        <h1>Custom AI, built <span class="grad-text">around your business</span></h1>
-        <p class="lead">We design and build bespoke automations, dashboards and apps that save your team time and give you clearer decisions. Backed by decades of IT experience.</p>
+        <span class="eyebrow">By Computer Clinic · Ferrymead, Christchurch</span>
+        <h1>Less admin. More time for the <span class="hl">work you’re good at</span>.</h1>
+        <p class="lead">We’re the people behind {SITE.parent.name}, and we’ve looked after Christchurch businesses’ IT for decades. These days we also build AI tools that take the repetitive jobs off your plate: quotes, invoices, inbox sorting and the weekly report nobody enjoys.</p>
         <div class="actions">
           <a class="btn btn-primary" href="/contact/">{SITE.cta} →</a>
-          <a class="btn btn-ghost" href="/services/">What we build</a>
+          <a class="btn btn-ghost" href="/services/">See what we build</a>
         </div>
-        <ul class="trust">
-          <li>Decades of IT experience</li>
-          <li>Bespoke, not off-the-shelf</li>
-          <li>Secure & Privacy Act-aware</li>
-        </ul>
+        <p class="call">Rather talk it through? Call us on <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a> and you’ll get a real person in Ferrymead.</p>
       </div>
       <div class="hero-art">
         <HeroDemo />
@@ -50,7 +46,7 @@ const steps = [
         <div class="head-row">
           <div class="section-head">
             <span class="eyebrow">Blog</span>
-            <h2>Latest insights</h2>
+            <h2>Latest from the blog</h2>
           </div>
           <a class="btn btn-ghost" href="/blog/">All articles →</a>
         </div>
@@ -63,7 +59,7 @@ const steps = [
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">What we build</span>
-        <h2>AI that does real work in your business</h2>
+        <h2>The jobs we take off your hands</h2>
       </div>
       <div class="grid grid-3 m-swipe">
         {core.map((s) => (
@@ -83,11 +79,11 @@ const steps = [
     <div class="container">
       <div class="section-head center">
         <span class="eyebrow">How it works</span>
-        <h2>From first conversation to working solution</h2>
+        <h2>How a project usually goes</h2>
       </div>
       <ol class="steps">
         {steps.map((s) => (
-          <li class="card"><span class="num grad-text">{s.n}</span><h3>{s.t}</h3><p class="muted">{s.d}</p></li>
+          <li class="card"><span class="num">{s.n}</span><h3>{s.t}</h3><p class="muted">{s.d}</p></li>
         ))}
       </ol>
     </div>
@@ -98,16 +94,20 @@ const steps = [
       <div>
         <span class="eyebrow">Why AI Clinic</span>
         <h2>Built by people who already know IT</h2>
-        <p class="lead">AI Clinic is the AI division of {SITE.parent.name}. We’ve spent decades running networks, security and systems for Kiwi businesses, so what we build fits safely into your existing setup.</p>
+        <p class="lead">AI Clinic is the AI side of {SITE.parent.name}. We’ve spent decades running networks, security and systems for Kiwi businesses, so what we build fits safely into the setup you already have.</p>
+        <blockquote class="note">
+          <p>A lot of our AI work starts with a passing comment during a laptop repair, like “I lose every Friday afternoon to invoices.” That’s exactly the kind of problem we like to fix.</p>
+          <cite>The {SITE.parent.name} team</cite>
+        </blockquote>
         <ul class="chips" aria-label="Industries we work with">
           {INDUSTRIES.map((i) => <li>{i}</li>)}
         </ul>
       </div>
       <ul class="checks">
-        <li><b>Bespoke.</b> Built for how you work, not adapted from a template.</li>
-        <li><b>Secure by design.</b> The same security standards we use for managed IT.</li>
-        <li><b>Fixed, clear pricing.</b> You know the cost and the result before we start.</li>
-        <li><b>Local and accountable.</b> Real people in Christchurch who support what they build.</li>
+        <li><b>Made for you.</b> Built around how your business actually runs, not squeezed into a template.</li>
+        <li><b>Safe with your data.</b> The same security standards we use for managed IT, and Privacy Act-aware.</li>
+        <li><b>No surprises on price.</b> You know the cost and what you’ll get before we start.</li>
+        <li><b>Down the road.</b> We’re at {SITE.address}. Pop in, or we’ll come to you.</li>
       </ul>
     </div>
   </section>
@@ -116,8 +116,8 @@ const steps = [
     <div class="container">
       <div class="cta-band">
         <div>
-          <h2>Have a process that should be easier?</h2>
-          <p>Book a consultation and we’ll show you what AI can do for it.</p>
+          <h2>Got a job you’d happily never do again?</h2>
+          <p>Tell us about it. We’ll be honest about whether AI can help, or call us on {SITE.phone}.</p>
         </div>
         <a class="btn" href="/contact/">{SITE.cta} →</a>
       </div>
@@ -131,8 +131,14 @@ const steps = [
   @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
   .office-band { padding: 0 0 clamp(48px, 7vw, 80px); }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
-  .trust { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 0.92rem; }
-  .trust li::before { content: '✓ '; color: var(--brand); font-weight: 700; }
+  /* Hand-drawn style highlighter stroke instead of gradient text */
+  .hl { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--brand) 22%, transparent) 62%, color-mix(in srgb, var(--brand) 22%, transparent) 92%, transparent 92%); padding: 0 .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .call { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .call a { color: var(--ink); font-weight: 650; white-space: nowrap; }
+  .note { margin: 24px 0 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--brand); }
+  .note p { margin: 0 0 8px; font-size: 1.05rem; font-style: italic; color: var(--ink-2); }
+  .note cite { font-style: normal; font-size: 0.88rem; color: var(--muted); }
+  .note cite::before { content: '— '; }
 
 
   .service { text-decoration: none; color: inherit; transition: transform .15s ease, border-color .15s ease; display: flex; flex-direction: column; }
@@ -141,7 +147,7 @@ const steps = [
   .also { margin: 28px 0 0; }
 
   .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
-  .num { font-family: var(--display); font-weight: 800; font-size: 2rem; display: block; margin-bottom: 8px; }
+  .num { font-family: var(--display); font-weight: 700; font-size: 1rem; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--brand); color: var(--brand); display: grid; place-items: center; margin-bottom: 12px; }
 
   .why { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
   @media (max-width: 900px) { .why { grid-template-columns: 1fr; gap: 24px; } }
@@ -149,7 +155,7 @@ const steps = [
   .chips li { font-size: 0.82rem; font-weight: 600; padding: 4px 12px; border-radius: var(--pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
   .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
   .checks li { background: var(--surface); border: var(--border-w) solid var(--line); border-radius: var(--radius); -webkit-backdrop-filter: var(--card-blur); backdrop-filter: var(--card-blur); padding: 16px 18px 16px 50px; position: relative; color: var(--ink-2); }
-  .checks li::before { content: '✓'; position: absolute; left: 16px; top: 15px; width: 22px; height: 22px; border-radius: 50%; background: var(--grad); color: var(--btn-ink); font-size: .8rem; display: grid; place-items: center; font-weight: 800; }
+  .checks li::before { content: '✓'; position: absolute; left: 18px; top: 15px; color: var(--brand); font-size: 1.05rem; font-weight: 800; }
   .checks b { color: var(--ink); }
 
   .head-row { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 44px; }
