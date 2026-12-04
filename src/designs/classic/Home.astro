@@ -4,6 +4,7 @@ import Icon from '../../components/Icon.astro';
 import PostCard from '../../components/PostCard.astro';
 import HeroDemo from '../../components/HeroDemo.astro';
 import OfficeBanner from '../../components/OfficeBanner.astro';
+import ChatBanner from '../../components/ChatBanner.astro';
 import { SERVICES, INDUSTRIES } from '../../data/services';
 import { SITE } from '../../site.config';
 
@@ -54,6 +55,10 @@ const steps = [
       </div>
     </section>
   )}
+
+  <section class="chat-band">
+    <div class="container"><ChatBanner /></div>
+  </section>
 
   <section class="section">
     <div class="container">
@@ -130,6 +135,7 @@ const steps = [
   .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
   @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
   .office-band { padding: 0 0 clamp(48px, 7vw, 80px); }
+  .chat-band { padding: clamp(48px, 7vw, 80px) 0 0; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
   /* Hand-drawn style highlighter stroke instead of gradient text */
   .hl { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--brand) 22%, transparent) 62%, color-mix(in srgb, var(--brand) 22%, transparent) 92%, transparent 92%); padding: 0 .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }

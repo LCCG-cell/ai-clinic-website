@@ -1,0 +1,298 @@
+---
+// Second home page banner (same illustrated style as OfficeBanner): the first chat.
+// A Computer Clinic person sketches a simple fix on the whiteboard while a client and
+// the team talk it through over coffee. The sketch draws itself and "done" chips pop up.
+// Pure SVG + CSS, no image files. Animations stop off screen and with "reduce motion".
+
+const TABLE_Y = 300;
+type Hair = 'short' | 'long' | 'bun' | 'curly';
+const seated: { cx: number; skin: string; hair: string; style: Hair; shirt: string; mug?: boolean; nod?: boolean; write?: boolean }[] = [
+  { cx: 668, skin: '#f3cfb3', hair: '#b5652d', style: 'bun', shirt: '#e3a33b', mug: true },
+  { cx: 800, skin: '#a8714c', hair: '#1f1a17', style: 'short', shirt: '#2f6f8f', nod: true },
+  { cx: 932, skin: '#e8b48f', hair: '#4a3426', style: 'long', shirt: '#c8202b', write: true },
+];
+const chips = [
+  { x: 120, y: 18, w: 150, t: 'Plan agreed' },
+  { x: 700, y: 120, w: 140, t: 'Fixed price' },
+  { x: 940, y: 64, w: 196, t: 'Fridays back' },
+];
+---
+<figure class="chat" data-chat>
+  <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid slice" role="img"
+       aria-label="Illustration: a Computer Clinic team member sketches a plan on a whiteboard while a client and the team talk it through over coffee">
+    <defs>
+      <linearGradient id="cb-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d7ecf8" />
+        <stop offset="1" stop-color="#f4fbff" />
+      </linearGradient>
+      <clipPath id="cb-glass"><rect x="878" y="48" width="254" height="174" rx="3" /></clipPath>
+      <filter id="cb-shadow" x="-20%" y="-40%" width="140%" height="200%">
+        <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#7a2330" flood-opacity=".18" />
+      </filter>
+      <marker id="cb-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1 L9 5 L1 9" fill="none" stroke="#c8202b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+    </defs>
+
+    <!-- Room -->
+    <rect width="1200" height="330" fill="#f8f2ef" />
+    <rect y="330" width="1200" height="110" fill="#ece2dc" />
+    <rect y="326" width="1200" height="6" fill="#e2d5ce" />
+    <ellipse cx="800" cy="404" rx="280" ry="26" fill="#f3d9d6" />
+
+    <!-- Window with Port Hills view -->
+    <g>
+      <rect x="870" y="40" width="270" height="190" rx="6" fill="#ffffff" />
+      <g clip-path="url(#cb-glass)">
+        <rect x="878" y="48" width="254" height="174" fill="url(#cb-sky)" />
+        <g class="cloud">
+          <ellipse cx="940" cy="92" rx="30" ry="10" fill="#fff" />
+          <ellipse cx="960" cy="86" rx="20" ry="11" fill="#fff" />
+          <ellipse cx="1080" cy="116" rx="24" ry="8" fill="#fff" opacity=".9" />
+        </g>
+        <path d="M870 230 L870 176 Q930 146 990 168 Q1050 136 1100 160 Q1130 150 1140 166 L1140 230 Z" fill="#bcd9b2" />
+        <path d="M870 230 L870 198 Q960 176 1040 196 Q1100 184 1140 194 L1140 230 Z" fill="#9cc792" />
+      </g>
+      <rect x="1002" y="48" width="6" height="174" fill="#fff" />
+      <rect x="870" y="222" width="270" height="10" rx="3" fill="#efe6e1" />
+    </g>
+
+    <!-- Wall clock -->
+    <g>
+      <circle cx="560" cy="92" r="30" fill="#ffffff" stroke="#2b2b33" stroke-width="4" />
+      <line x1="560" y1="92" x2="560" y2="74" stroke="#2b2b33" stroke-width="3.5" stroke-linecap="round" />
+      <line class="hand-min" x1="560" y1="92" x2="576" y2="92" stroke="#c8202b" stroke-width="2.5" stroke-linecap="round" />
+      <circle cx="560" cy="92" r="3" fill="#2b2b33" />
+    </g>
+
+    <!-- Pendant lamps over the table -->
+    {[730, 870].map((x) => (
+      <g>
+        <rect x={x - 1} y="0" width="2" height="30" fill="#3a3a44" />
+        <path d={`M${x - 26} 52 Q${x} 18 ${x + 26} 52 Z`} fill="#2b2b33" />
+        <ellipse class="glow" cx={x} cy="56" rx="22" ry="6" fill="#ffe9a8" />
+      </g>
+    ))}
+
+    <!-- Whiteboard with a sketch that draws itself -->
+    <g>
+      <rect x="56" y="44" width="392" height="212" rx="6" fill="#d9d2cc" />
+      <rect x="64" y="52" width="376" height="196" rx="3" fill="#ffffff" />
+      <rect x="150" y="256" width="200" height="8" rx="3" fill="#cfc6bf" />
+      <rect x="170" y="250" width="34" height="7" rx="3" fill="#c8202b" />
+      <rect x="210" y="250" width="34" height="7" rx="3" fill="#2b2b33" />
+
+      <text x="84" y="82" class="wb-title">Friday afternoons</text>
+      <path class="sk" style="--sd:.2s" pathLength="100" d="M84 90 Q160 86 236 91" fill="none" stroke="#c8202b" stroke-width="3" stroke-linecap="round" />
+
+      <!-- Three hand-drawn boxes -->
+      {[{ x: 76, t: 'Emails', d: .6 }, { x: 206, t: 'AI sorts', d: 1.6 }, { x: 336, t: 'Invoices', d: 2.6 }].map((b) => (
+        <g>
+          <path class="sk" style={`--sd:${b.d}s`} pathLength="100" d={`M${b.x + 2} 128 Q${b.x + 46} 124 ${b.x + 92} 127 Q${b.x + 95} 152 ${b.x + 91} 178 Q${b.x + 46} 181 ${b.x} 177 Q${b.x - 2} 152 ${b.x + 2} 128 Z`} fill="none" stroke="#2b2b33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <text x={b.x + 46} y="158" class="wb-t sk-t" style={`--sd:${b.d + .5}s`} text-anchor="middle">{b.t}</text>
+        </g>
+      ))}
+      <path class="sk-t" style="--sd:1.3s" d="M176 152 Q188 147 200 152" fill="none" stroke="#c8202b" stroke-width="3" stroke-linecap="round" marker-end="url(#cb-arrow)" />
+      <path class="sk-t" style="--sd:2.3s" d="M306 152 Q318 147 330 152" fill="none" stroke="#c8202b" stroke-width="3" stroke-linecap="round" marker-end="url(#cb-arrow)" />
+
+      <!-- Circled result -->
+      <text x="84" y="222" class="wb-t sk-t" style="--sd:3.6s">= 4 hours back a week</text>
+      <path class="sk" style="--sd:4.1s" pathLength="100" d="M78 200 Q60 214 84 232 Q170 244 268 230 Q290 212 262 200 Q170 192 78 200" fill="none" stroke="#c8202b" stroke-width="2.6" stroke-linecap="round" />
+
+      <!-- Sticky notes -->
+      <g class="note" style="transform-origin:396px 64px">
+        <rect x="372" y="64" width="50" height="46" rx="2" fill="#ffe08a" transform="rotate(4 397 87)" />
+        <path d="M380 80 h30 M380 90 h24 M380 100 h28" stroke="#c9a24a" stroke-width="2.5" stroke-linecap="round" transform="rotate(4 397 87)" />
+      </g>
+      <rect x="380" y="196" width="44" height="40" rx="2" fill="#ffc9c9" transform="rotate(-5 402 216)" />
+      <path d="M388 210 h26 M388 220 h20" stroke="#e08b8b" stroke-width="2.5" stroke-linecap="round" transform="rotate(-5 402 216)" />
+    </g>
+
+    <!-- Plant -->
+    <g>
+      <g class="sway" style="transform-origin:1166px 340px">
+        <ellipse cx="1152" cy="285" rx="12" ry="34" fill="#4f9a6a" transform="rotate(22 1152 285)" />
+        <ellipse cx="1180" cy="278" rx="11" ry="38" fill="#6cb886" transform="rotate(-18 1180 278)" />
+        <ellipse cx="1166" cy="268" rx="10" ry="42" fill="#5aa776" />
+      </g>
+      <path d="M1140 330 L1192 330 L1186 392 L1146 392 Z" fill="#d9d2cc" />
+      <rect x="1138" y="324" width="56" height="10" rx="3" fill="#cfc6bf" />
+    </g>
+
+    <!-- Floor shadows -->
+    <ellipse cx="800" cy="396" rx="170" ry="12" fill="#000" opacity=".05" />
+    <ellipse cx="500" cy="404" rx="44" ry="7" fill="#000" opacity=".08" />
+
+    <!-- Seated: client and team around the table -->
+    {seated.map((s, i) => {
+      const cy = TABLE_Y - 94;
+      return (
+        <g>
+          <rect x={s.cx - 44} y={TABLE_Y - 84} width="88" height="74" rx="16" fill="#3a3a44" />
+          {s.style === 'long' && <rect x={s.cx - 26} y={cy - 8} width="52" height="48" rx="16" fill={s.hair} />}
+          <rect x={s.cx - 34} y={TABLE_Y - 62} width="68" height="74" rx="22" fill={s.shirt} />
+          <rect x={s.cx - 7} y={TABLE_Y - 74} width="14" height="16" fill={s.skin} />
+          <g class={s.nod ? 'nod' : undefined} style={s.nod ? `transform-origin:${s.cx}px ${cy + 22}px` : undefined}>
+            {s.style === 'bun' && <circle cx={s.cx + 4} cy={cy - 26} r="11" fill={s.hair} />}
+            <circle cx={s.cx} cy={cy} r="22" fill={s.skin} />
+            <path d={`M${s.cx - 23} ${cy + 2} Q${s.cx - 25} ${cy - 27} ${s.cx} ${cy - 26} Q${s.cx + 25} ${cy - 27} ${s.cx + 23} ${cy + 2} Q${s.cx + 14} ${cy - 12} ${s.cx - 4} ${cy - 13} Q${s.cx - 16} ${cy - 10} ${s.cx - 23} ${cy + 2} Z`} fill={s.hair} />
+            <path d={`M${s.cx - 12} ${cy - 1} Q${s.cx - 7.5} ${cy - 6} ${s.cx - 3} ${cy - 1} M${s.cx + 3} ${cy - 1} Q${s.cx + 7.5} ${cy - 6} ${s.cx + 12} ${cy - 1}`} fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx={s.cx - 13} cy={cy + 7} r="4" fill="#ff7b7b" opacity=".35" />
+            <circle cx={s.cx + 13} cy={cy + 7} r="4" fill="#ff7b7b" opacity=".35" />
+            <path d={`M${s.cx - 8} ${cy + 6} Q${s.cx} ${cy + 17} ${s.cx + 8} ${cy + 6} Z`} fill="#7a2330" />
+          </g>
+          {/* arms resting on the table */}
+          <path d={`M${s.cx - 28} ${TABLE_Y - 50} Q${s.cx - 46} ${TABLE_Y - 24} ${s.cx - 40} ${TABLE_Y - 6}`} fill="none" stroke={s.shirt} stroke-width="14" stroke-linecap="round" />
+          <circle cx={s.cx - 40} cy={TABLE_Y - 5} r="6.5" fill={s.skin} />
+          <path d={`M${s.cx + 28} ${TABLE_Y - 50} Q${s.cx + 46} ${TABLE_Y - 24} ${s.cx + 40} ${TABLE_Y - 6}`} fill="none" stroke={s.shirt} stroke-width="14" stroke-linecap="round" />
+          {s.write ? (
+            <g>
+              <rect x={s.cx + 6} y={TABLE_Y - 14} width="56" height="16" rx="2" fill="#ffffff" stroke="#e2d5ce" />
+              <g class="pen" style={`animation-delay:${-i * 0.4}s`}>
+                <circle cx={s.cx + 40} cy={TABLE_Y - 5} r="6.5" fill={s.skin} />
+                <rect x={s.cx + 42} y={TABLE_Y - 22} width="3" height="16" rx="1.5" fill="#2b2b33" transform={`rotate(20 ${s.cx + 43} ${TABLE_Y - 14})`} />
+              </g>
+            </g>
+          ) : (
+            <circle cx={s.cx + 40} cy={TABLE_Y - 5} r="6.5" fill={s.skin} />
+          )}
+          {s.mug && (
+            <g>
+              <path class="steam" d={`M${s.cx + 62} ${TABLE_Y - 24} q-5 -8 0 -14 q5 -6 0 -12`} fill="none" stroke="#c9c1bb" stroke-width="2.5" stroke-linecap="round" />
+              <path class="steam s2" d={`M${s.cx + 70} ${TABLE_Y - 24} q-5 -8 0 -14 q5 -6 0 -12`} fill="none" stroke="#c9c1bb" stroke-width="2.5" stroke-linecap="round" />
+              <rect x={s.cx + 58} y={TABLE_Y - 20} width="16" height="20" rx="3" fill="#ffffff" stroke="#e2d5ce" />
+              <path d={`M${s.cx + 74} ${TABLE_Y - 15} q8 0 8 6 q0 6 -8 6`} fill="none" stroke="#e2d5ce" stroke-width="3" />
+            </g>
+          )}
+        </g>
+      );
+    })}
+
+    <!-- Round table -->
+    <g>
+      <rect x="790" y={TABLE_Y + 10} width="20" height="84" fill="#c9bdb6" />
+      <ellipse cx="800" cy="396" rx="70" ry="8" fill="#c9bdb6" />
+      <rect x="570" y={TABLE_Y} width="460" height="14" rx="7" fill="#ffffff" />
+      <rect x="580" y={TABLE_Y + 12} width="440" height="4" rx="2" fill="#e7dcd5" />
+      <!-- open laptop facing the group, red mug -->
+      <rect x="752" y={TABLE_Y - 30} width="62" height="30" rx="4" fill="#cfd3da" />
+      <circle cx="783" cy={TABLE_Y - 15} r="4.5" fill="#c8202b" />
+      <rect x="836" y={TABLE_Y - 18} width="15" height="18" rx="3" fill="#c8202b" />
+    </g>
+
+    <!-- Standing: Computer Clinic person at the whiteboard -->
+    <g transform="translate(-290 0)">
+      <rect x="772" y="318" width="14" height="80" rx="6" fill="#2b2b33" />
+      <rect x="794" y="318" width="14" height="80" rx="6" fill="#2b2b33" />
+      <rect x="766" y="394" width="24" height="8" rx="4" fill="#1d1d24" />
+      <rect x="792" y="394" width="24" height="8" rx="4" fill="#1d1d24" />
+      <rect x="760" y="232" width="60" height="96" rx="22" fill="#c8202b" />
+      <path d="M782 232 L790 256 L798 232 Z" fill="#fff" />
+      <rect x="783" y="214" width="14" height="18" fill="#e0a77e" />
+      <circle cx="790" cy="196" r="22" fill="#eab48c" />
+      <path d="M766 204 Q762 170 790 171 Q818 170 814 204 Q810 184 790 185 Q772 184 766 204 Z" fill="#3a2a22" />
+      <path d="M778 195 Q782.5 190 787 195 M793 195 Q797.5 190 802 195" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round" />
+      <circle cx="777" cy="203" r="4" fill="#ff7b7b" opacity=".35" />
+      <circle cx="803" cy="203" r="4" fill="#ff7b7b" opacity=".35" />
+      <path d="M782 202 Q790 213 798 202 Z" fill="#7a2330" />
+      <g class="point" style="transform-origin:768px 248px">
+        <path d="M768 248 Q748 228 740 196" fill="none" stroke="#c8202b" stroke-width="13" stroke-linecap="round" />
+        <circle cx="738" cy="190" r="7" fill="#eab48c" />
+        <rect x="734" y="172" width="6" height="16" rx="2" fill="#2b2b33" transform="rotate(-20 737 180)" />
+      </g>
+      <path d="M812 248 Q830 272 820 296" fill="none" stroke="#c8202b" stroke-width="13" stroke-linecap="round" />
+      <circle cx="818" cy="300" r="6.5" fill="#eab48c" />
+    </g>
+
+    <!-- "Done" chips that pop up in turn -->
+    {chips.map((c, i) => (
+      <g class="chip" style={`animation-delay:${i * 3 + 1.5}s`} filter="url(#cb-shadow)">
+        <rect x={c.x} y={c.y} width={c.w} height="34" rx="17" fill="#ffffff" />
+        <circle cx={c.x + 18} cy={c.y + 17} r="10" fill="#c8202b" />
+        <path d={`M${c.x + 13} ${c.y + 17} l3.5 3.5 l6.5 -7`} fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <text x={c.x + 36} y={c.y + 22} class="chip-t">{c.t}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption>
+    <strong>It starts with a chat.</strong>
+    <span>Tell us what slows you down. We’ll sketch the fix with you, in plain English, before anything gets built.</span>
+  </figcaption>
+</figure>
+
+<style>
+  .chat {
+    position: relative; margin: 0; overflow: hidden;
+    border-radius: var(--radius-lg, var(--radius)); border: var(--border-w) solid var(--line);
+    box-shadow: var(--shadow); background: #f8f2ef;
+  }
+  .chat svg { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 440; }
+  .chat text { font-family: var(--body, system-ui, sans-serif); }
+  .wb-title { font-size: 20px; font-weight: 800; fill: #2b2b33; }
+  .wb-t { font-size: 15px; font-weight: 700; fill: #2b2b33; }
+  .chip-t { font-size: 15px; font-weight: 700; fill: #2b2b33; }
+
+  .chat figcaption {
+    position: absolute; right: 20px; bottom: 18px; max-width: min(440px, 60%);
+    background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    border-radius: 14px; padding: 12px 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, .08);
+    color: #2b2b33; font-size: .95rem; line-height: 1.4;
+  }
+  .chat figcaption strong { display: block; color: #c8202b; font-family: var(--display); font-size: 1.1rem; }
+
+  /* Below desktop the caption sits under the picture so it never hides the table */
+  @media (max-width: 960px) {
+    .chat figcaption { position: static; max-width: none; border-radius: 0; box-shadow: none; background: #fff; }
+  }
+  @media (max-width: 640px) {
+    .chat svg { aspect-ratio: auto; height: 190px; }
+    .chat figcaption { position: static; max-width: none; border-radius: 0; box-shadow: none; background: #fff; }
+  }
+
+  /* Motion: the whiteboard sketch draws over ~5s, holds, then wipes and redraws (14s loop) */
+  .sk { stroke-dasharray: 100; stroke-dashoffset: 100; animation: cb-sketch 14s ease-in-out infinite; animation-delay: var(--sd, 0s); }
+  .sk-t { opacity: 0; animation: cb-write 14s ease-in-out infinite; animation-delay: var(--sd, 0s); }
+  .cloud { animation: cb-drift 18s ease-in-out infinite alternate; }
+  .glow { animation: cb-glow 4s ease-in-out infinite alternate; }
+  .hand-min { transform-origin: 560px 92px; animation: cb-clock 60s linear infinite; }
+  .nod { animation: cb-nod 3.2s ease-in-out infinite; }
+  .pen { animation: cb-pen 1.1s ease-in-out infinite alternate; }
+  .point { animation: cb-point 4s ease-in-out infinite; }
+  .note { animation: cb-note 5s ease-in-out infinite alternate; }
+  .sway { animation: cb-sway 6s ease-in-out infinite alternate; }
+  .steam { animation: cb-steam 2.6s ease-out infinite; }
+  .steam.s2 { animation-delay: -1.3s; }
+  .chip { opacity: 0; transform-box: fill-box; transform-origin: center; animation: cb-chip 9s ease-in-out infinite; }
+
+  @keyframes cb-sketch { 0% { stroke-dashoffset: 100; opacity: 1; } 8%, 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 100; opacity: 0; } }
+  @keyframes cb-write { 0% { opacity: 0; } 5%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  @keyframes cb-drift { to { transform: translateX(36px); } }
+  @keyframes cb-glow { from { opacity: .45; } to { opacity: .9; } }
+  @keyframes cb-clock { to { transform: rotate(360deg); } }
+  @keyframes cb-nod { 0%, 55%, 100% { transform: rotate(0); } 65% { transform: rotate(5deg) translateY(2px); } 75% { transform: rotate(0); } 85% { transform: rotate(4deg) translateY(2px); } }
+  @keyframes cb-pen { from { transform: translateX(-12px); } to { transform: translateX(4px) translateY(-1px); } }
+  @keyframes cb-point { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+  @keyframes cb-note { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+  @keyframes cb-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+  @keyframes cb-steam { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-10px); } }
+  @keyframes cb-chip {
+    0% { opacity: 0; transform: translateY(10px) scale(.9); }
+    6%, 30% { opacity: 1; transform: none; }
+    36%, 100% { opacity: 0; transform: translateY(-8px); }
+  }
+
+  .chat.paused * { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .chat * { animation: none !important; }
+    .sk { stroke-dashoffset: 0; }
+    .sk-t, .chip { opacity: 1; }
+  }
+</style>
+
+<script>
+  // Only animate while the banner is on screen.
+  document.querySelectorAll<HTMLElement>('[data-chat]').forEach((el) => {
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([e]) => el.classList.toggle('paused', !e.isIntersecting)).observe(el);
+  });
+</script>
