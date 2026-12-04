@@ -27,6 +27,8 @@ export const SITE = {
 export const DESIGN = {
   default: 'classic' as import('./designs/registry').DesignId,
   showPicker: true,
+  // Colour scheme for Classic: 'blue' (Classic Blue, the default) or '' (Computer Clinic red).
+  palette: 'blue',
 };
 
 export const NAV = [

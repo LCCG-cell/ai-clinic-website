@@ -35,7 +35,7 @@ const show = (id: string) => picker || id === def.id; // with the picker off, on
 const designFonts = Object.fromEntries(DESIGNS.map((d) => [d.id, fontsHref(d)]));
 ---
 <!doctype html>
-<html lang="en-NZ" data-design={def.id}>
+<html lang="en-NZ" data-design={def.id} data-palette={DESIGN.palette || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -65,7 +65,9 @@ const designFonts = Object.fromEntries(DESIGNS.map((d) => [d.id, fontsHref(d)]))
           var pal = q.get('palette');
           if (pal === null) { try { pal = localStorage.getItem('aic-palette'); } catch (e) {} }
           else { try { localStorage.setItem('aic-palette', pal); } catch (e) {} }
+          // null = never chosen, so keep the default; '' = the red Classic was picked
           if (pal) document.documentElement.dataset.palette = pal;
+          else if (pal === '') delete document.documentElement.dataset.palette;
           if (id && designFonts[id]) {
             document.documentElement.dataset.design = id;
             document.getElementById('design-fonts').href = designFonts[id];

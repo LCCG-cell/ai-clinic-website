@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────
    Classic Blue: the Classic design with blue in place of Computer Clinic red.
-   Turned on by <html data-palette="blue"> (Theme picker → "Classic Blue",
-   or ?palette=blue). Delete this file and its import in Base.astro to remove it.
+   Turned on by <html data-palette="blue">. This is the default (DESIGN.palette in
+   src/site.config.ts); visitors can switch to red Classic in the Theme picker. Delete this file and its import in Base.astro to remove it.
    ───────────────────────────────────────────────────────────── */
 
 :root[data-design='classic'][data-palette='blue'] {
@@ -24,6 +24,12 @@
 :root[data-design='classic'][data-palette='blue'] .office .kpi,
 :root[data-design='classic'][data-palette='blue'] .office figcaption strong { fill: #1a5ed8 !important; color: #1a5ed8 !important; }
 
+/* "It starts with a chat" banner */
+:root[data-design='classic'][data-palette='blue'] .chat [fill='#c8202b'] { fill: #1a5ed8 !important; }
+:root[data-design='classic'][data-palette='blue'] .chat [fill='#f3d9d6'] { fill: #d9e6fa !important; }
+:root[data-design='classic'][data-palette='blue'] .chat [stroke='#c8202b'] { stroke: #1a5ed8 !important; }
+:root[data-design='classic'][data-palette='blue'] .chat figcaption strong { color: #1a5ed8 !important; }
+
 /* Services / Case Studies demos */
 :root[data-design='classic'][data-palette='blue'] .sd { --red: #1a5ed8; }
 :root[data-design='classic'][data-palette='blue'] .sd .cur::after { background: rgba(26, 94, 216, .35); }
@@ -32,5 +38,5 @@
 :root[data-design='classic'][data-palette='blue'] .sd .scan { background: linear-gradient(rgba(26, 94, 216, 0), rgba(26, 94, 216, .22), rgba(26, 94, 216, 0)); }
 
 /* Theme button */
-:root[data-palette='blue'] .dp-toggle { background: #1a5ed8; }
-:root[data-palette='blue'] .dp-toggle:hover { background: #1147a6; }
+:root[data-design='classic'][data-palette='blue'] .dp-toggle { background: #1a5ed8; }
+:root[data-design='classic'][data-palette='blue'] .dp-toggle:hover { background: #1147a6; }
