@@ -3,6 +3,7 @@
 import Icon from '../../components/Icon.astro';
 import PostCard from '../../components/PostCard.astro';
 import HeroDemo from '../../components/HeroDemo.astro';
+import OfficeBanner from '../../components/OfficeBanner.astro';
 import { SERVICES, INDUSTRIES } from '../../data/services';
 import { SITE } from '../../site.config';
 
@@ -37,6 +38,10 @@ const steps = [
         <HeroDemo />
       </div>
     </div>
+  </section>
+
+  <section class="office-band">
+    <div class="container"><OfficeBanner /></div>
   </section>
 
   {latest.length > 0 && (
@@ -124,6 +129,7 @@ const steps = [
   .hero { background: var(--hero-glow); padding: clamp(48px, 8vw, 100px) 0 clamp(56px, 8vw, 96px); overflow: hidden; }
   .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
   @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+  .office-band { padding: 0 0 clamp(48px, 7vw, 80px); }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
   .trust { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 0.92rem; }
   .trust li::before { content: '✓ '; color: var(--brand); font-weight: 700; }
