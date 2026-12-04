@@ -2,6 +2,13 @@
 // Floating design picker. Shown only when DESIGN.showPicker is true (src/site.config.ts).
 import { DESIGNS, fontsHref } from '../designs/registry';
 const designs = DESIGNS.map((d) => ({ id: d.id, href: fontsHref(d) }));
+// Picker entries: every design, plus colour variants (palette) of a design
+const options = DESIGNS.flatMap((d) => [
+  { ...d, palette: '' },
+  ...(d.id === 'classic'
+    ? [{ ...d, palette: 'blue', name: 'Classic Blue', description: 'The Classic look in blue', swatch: ['#f7f7f5', '#17191e', '#1a5ed8'] as [string, string, string] }]
+    : []),
+]);
 ---
 <div class="dp">
   <button class="dp-toggle" aria-expanded="false" aria-controls="dp-panel">
@@ -10,8 +17,8 @@ const designs = DESIGNS.map((d) => ({ id: d.id, href: fontsHref(d) }));
   </button>
   <div id="dp-panel" class="dp-panel" role="group" aria-label="Choose a website theme" hidden>
     <p class="dp-title">Website theme</p>
-    {DESIGNS.map((d) => (
-      <button class="dp-opt" data-design-id={d.id} aria-pressed="false">
+    {options.map((d) => (
+      <button class="dp-opt" data-design-id={d.id} data-palette={d.palette} aria-pressed="false">
         <span class="sw" aria-hidden="true">
           <i style={`background:${d.swatch[0]}`}></i><i style={`background:${d.swatch[1]}`}></i><i style={`background:${d.swatch[2]}`}></i>
         </span>
@@ -27,7 +34,7 @@ const designs = DESIGNS.map((d) => ({ id: d.id, href: fontsHref(d) }));
   const toggle = wrap.querySelector('.dp-toggle');
   const panel = wrap.querySelector('.dp-panel');
   const opts = wrap.querySelectorAll('.dp-opt');
-  const mark = () => opts.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.designId === root.dataset.design)));
+  const mark = () => opts.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.designId === root.dataset.design && (o.dataset.palette || '') === (root.dataset.palette || ''))));
   const setOpen = (open) => { toggle.setAttribute('aria-expanded', String(open)); panel.hidden = !open; };
 
   toggle.addEventListener('click', () => setOpen(panel.hidden));
@@ -37,12 +44,15 @@ const designs = DESIGNS.map((d) => ({ id: d.id, href: fontsHref(d) }));
     o.addEventListener('click', () => {
       const id = o.dataset.designId;
       const def = designs.find((d) => d.id === id);
+      const pal = o.dataset.palette || '';
       root.dataset.design = id;
+      if (pal) root.dataset.palette = pal; else delete root.dataset.palette;
       const link = document.getElementById('design-fonts');
       if (link && def) link.href = def.href;
-      try { localStorage.setItem('aic-design', id); } catch (e) {}
+      try { localStorage.setItem('aic-design', id); localStorage.setItem('aic-palette', pal); } catch (e) {}
       const url = new URL(location.href);
       url.searchParams.set('design', id);
+      if (pal) url.searchParams.set('palette', pal); else url.searchParams.delete('palette');
       history.replaceState(null, '', url);
       mark();
       window.scrollTo({ top: 0 });

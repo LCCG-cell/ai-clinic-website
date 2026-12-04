@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../designs/classic/design.css';
+import '../designs/classic/palette-blue.css'; // optional blue colour scheme for Classic
 import '../designs/retro/retro.css';
 import '../designs/win95/design.css';
 import '../designs/winxp/design.css';
@@ -61,6 +62,10 @@ const designFonts = Object.fromEntries(DESIGNS.map((d) => [d.id, fontsHref(d)]))
           var q = new URLSearchParams(location.search);
           var id = q.get('design');
           if (!id) { try { id = localStorage.getItem('aic-design'); } catch (e) {} }
+          var pal = q.get('palette');
+          if (pal === null) { try { pal = localStorage.getItem('aic-palette'); } catch (e) {} }
+          else { try { localStorage.setItem('aic-palette', pal); } catch (e) {} }
+          if (pal) document.documentElement.dataset.palette = pal;
           if (id && designFonts[id]) {
             document.documentElement.dataset.design = id;
             document.getElementById('design-fonts').href = designFonts[id];

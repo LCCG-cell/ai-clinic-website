@@ -1,0 +1,36 @@
+/* ─────────────────────────────────────────────────────────────
+   Classic Blue: the Classic design with blue in place of Computer Clinic red.
+   Turned on by <html data-palette="blue"> (Theme picker → "Classic Blue",
+   or ?palette=blue). Delete this file and its import in Base.astro to remove it.
+   ───────────────────────────────────────────────────────────── */
+
+:root[data-design='classic'][data-palette='blue'] {
+  --brand: #1a5ed8;
+  --accent: #1a5ed8;
+  --grad: linear-gradient(135deg, #2b6ff0 0%, #1147a6 100%);
+  --btn-shadow: 0 8px 20px rgba(26, 94, 216, 0.22);
+  --hero-glow: radial-gradient(55% 60% at 80% 10%, rgba(26, 94, 216, 0.10), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+  --charcoal: #14203a;
+}
+
+/* Spots that use a fixed red instead of the theme colour */
+:root[data-design='classic'][data-palette='blue'] .cta-band { border-top-color: #1a5ed8; }
+:root[data-design='classic'][data-palette='blue'] .logo svg path[fill='#c8202b'] { fill: #1a5ed8; }
+:root[data-design='classic'][data-palette='blue'] .ph.playing span { background: #1a5ed8; }
+:root[data-design='classic'][data-palette='blue'] .office [fill='#c8202b'] { fill: #1a5ed8 !important; }
+:root[data-design='classic'][data-palette='blue'] .office [fill='#f3d9d6'] { fill: #d9e6fa !important; }
+:root[data-design='classic'][data-palette='blue'] .office [stroke='#c8202b'] { stroke: #1a5ed8 !important; }
+:root[data-design='classic'][data-palette='blue'] .office .kpi,
+:root[data-design='classic'][data-palette='blue'] .office figcaption strong { fill: #1a5ed8 !important; color: #1a5ed8 !important; }
+
+/* Services / Case Studies demos */
+:root[data-design='classic'][data-palette='blue'] .sd { --red: #1a5ed8; }
+:root[data-design='classic'][data-palette='blue'] .sd .cur::after { background: rgba(26, 94, 216, .35); }
+:root[data-design='classic'][data-palette='blue'] .sd .hub { box-shadow: 0 0 0 .5em rgba(26, 94, 216, .12); }
+:root[data-design='classic'][data-palette='blue'] .sd .pk { box-shadow: 0 0 .6em rgba(26, 94, 216, .6); }
+:root[data-design='classic'][data-palette='blue'] .sd .scan { background: linear-gradient(rgba(26, 94, 216, 0), rgba(26, 94, 216, .22), rgba(26, 94, 216, 0)); }
+
+/* Theme button */
+:root[data-palette='blue'] .dp-toggle { background: #1a5ed8; }
+:root[data-palette='blue'] .dp-toggle:hover { background: #1147a6; }
